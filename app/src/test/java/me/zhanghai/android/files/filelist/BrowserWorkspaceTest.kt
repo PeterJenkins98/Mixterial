@@ -75,7 +75,7 @@ class BrowserWorkspaceTest {
         val closedActive = reordered.closeTab("two")
         assertEquals(listOf("three", "one"), closedActive.tabs.map { it.id })
         assertEquals("one", closedActive.activeTabId)
-        assertSame(closedActive, BrowserPane.single(first).closeTab("one"))
+        assertEquals(BrowserPane.single(first), BrowserPane.single(first).closeTab("one"))
     }
 
     @Test
