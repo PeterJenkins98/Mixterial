@@ -47,9 +47,20 @@ jobs:
             echo 'Unexpected Firebase or Google Play Services dependency found.'
             exit 1
           fi
-          "$ANDROID_HOME/build-tools/37.0.0/aapt" dump xmltree app/build/outputs/apk/debug/app-debug.apk AndroidManifest.xml > merged-manifest.txt
+          AAPT="$ANDROID_HOME/build-tools/37.0.0/aapt"
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          "$AAPT" dump xmltree "$APK" AndroidManifest.xml > merged-manifest.txt
           if grep -iE 'firebase|com\.google\.android\.gms|play-services' merged-manifest.txt; then
             echo 'Unexpected Google service entry found in the APK manifest.'
+            exit 1
+          fi
+          "$AAPT" dump badging "$APK" > apk-badging.txt
+          grep -Fq "package: name='io.github.peterjenkins98.mixterial'" apk-badging.txt
+          grep -Fq 'io.github.peterjenkins98.mixterial.app_provider' merged-manifest.txt
+          grep -Fq 'io.github.peterjenkins98.mixterial.file_provider' merged-manifest.txt
+          grep -Fq 'Mixterial' apk-badging.txt
+          if grep -Fq 'android:targetPackage="me.zhanghai.android.files"' app/src/main/res/xml/shortcuts.xml; then
+            echo 'Static shortcuts still target the upstream application ID.'
             exit 1
           fi
 

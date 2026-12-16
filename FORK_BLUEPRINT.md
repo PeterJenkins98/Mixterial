@@ -1,7 +1,7 @@
 # Fork Blueprint: Material Files → navigation and media parity
 
 **Status:** Blueprint approved for implementation planning; no product feature code has been modified yet.  
-**Working app name:** **Mixterial** (chosen; package ID and visual identity still to be set).  
+**Working app name:** **Mixterial** (chosen); **application ID:** `io.github.peterjenkins98.mixterial` (confirmed by the user on 2026-12-16). The Gradle source namespace remains `me.zhanghai.android.files` for compatibility with inherited source packages.
 **Upstream base:** Material Files `master` at `93c333960aa897836ba3f215a19d0cb0de494db` (source version 1.7.5; full Git history fetched).  
 **Working branch:** `work/navigation-media-parity`  
 **License goal:** keep the derivative project GPL-3.0-or-later, keep all inherited copyright/license notices, and ship no proprietary app code, closed-source plugin, or non-free bundled media codec.  
@@ -36,7 +36,7 @@ Mixterial is intended to run without Google Play Services, Firebase, Google acco
 This is a complete clone of the upstream repository, including Git history and tags—not merely a copied APK. The Mixterial repo is `https://github.com/PeterJenkins98/Mixterial`; the local working branch is `work/navigation-media-parity`. `origin` points to the Mixterial repo and `upstream` to the original Material Files repo (fetch-only). The latest confirmed branch commit before this README update was `00f03065`; check the current branch/remotes/status before continuing. The feature work remains unimplemented.
 
 - **Language/UI:** Kotlin, Android Views, Fragments, ViewBinding, Material Components, ViewModels/LiveData and coroutines. The codebase is not Compose-first; follow its established UI patterns unless a later architecture decision justifies otherwise.
-- **Build baseline:** `app/build.gradle` currently sets namespace/application ID to `me.zhanghai.android.files`, min SDK 23, target SDK 36, version 1.7.5 / code 40, and compile SDK 37. Before distributing a fork, assign a distinct application ID and app label so it installs beside upstream rather than replacing it.
+- **Build baseline:** `app/build.gradle` keeps the source namespace `me.zhanghai.android.files` and uses the distinct application ID `io.github.peterjenkins98.mixterial`, min SDK 23, target SDK 36, version 1.7.5 / code 40, and compile SDK 37. The app label and static shortcut targets are Mixterial-specific so it installs beside upstream rather than replacing it.
 - **File engine:** `FileItem` and the Java NIO2 `Path` abstraction sit above local, document, root/Linux, archive, and remote providers. File jobs already handle foreground/background copy/move and file conflicts. Playback must use streams/descriptors supplied by this abstraction and must not assume every path can be converted to a raw `java.io.File`.
 - **Navigation today:** `FileListViewModel` owns one `TrailLiveData` path history, breadcrumb state, current folder list, sort/view state, selected items, and paste state. `FileListFragment` hosts the drawer/navigation integration. `NavigationFragment` is the side drawer; `BreadcrumbLayout` renders the current trail. This is a good base for a true tab model, but per-tab state must be made explicit rather than recreated in the Fragment.
 - **Media today:** the code has image viewing, video frame/metadata extraction (`VideoFrameFetcher`, `MediaMetadataRetriever`), MIME classification, and file-open intent dispatch. These are previews/metadata and external handoff, **not an in-app general audio/video player**. Add a separate playback subsystem rather than overloading thumbnail fetchers or the file-list Fragment.
@@ -195,7 +195,7 @@ No implementation milestone is considered done by a screenshot alone: acceptance
 
 These do not block the fork or blueprint, but affect branding and player behavior:
 
-- Package ID and icon/visual identity (the app name **Mixterial** is chosen; the package ID must be distinct from upstream).
+- Icon/visual identity (the app name **Mixterial** and application ID `io.github.peterjenkins98.mixterial` are chosen; icon/brand work remains open).
 - Whether cloud/server code inherited from upstream should remain in the eventual app or be removed from product builds later. This blueprint leaves it untouched and does not expand it.
 - Whether “media player” should include only audio/video, or also playlists, podcasts/radio streams, image slideshow, and media-library scanning. Default plan: local audio/video plus queue/subtitles, no network streams or library indexing initially.
 - Whether to keep Material Files’ current minimum Android API 23 or raise it if a required open-source playback feature forces that decision. Prefer preserving API 23 until proven incompatible.

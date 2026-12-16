@@ -12,6 +12,8 @@ This is an early-stage fork. The repository currently contains the upstream Mate
 
 Planned focus: local file navigation with tabs and an adaptive two-pane layout; local audio/video playback with a queue and background controls; and later, selected archive/viewer/editor improvements. No new cloud-account or server features are planned. The app aims to remain GPL-3.0-or-later; third-party dependency and asset licenses still require review before release.
 
+Mixterial uses the distinct Android application ID `io.github.peterjenkins98.mixterial` so it can install alongside Material Files. The Gradle source namespace remains `me.zhanghai.android.files` to preserve the inherited code package structure.
+
 Mixterial is an independent community fork and is not affiliated with the Material Files or MiXplorer developers. Upstream copyright and license notices are retained.
 
 ## Upstream reference material
