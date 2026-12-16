@@ -43,6 +43,39 @@ jobs:
       - name: Run unit tests
         run: ./gradlew --no-daemon --stacktrace testDebugUnitTest
 
+      - name: Report unit test failures
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import glob
+          import xml.etree.ElementTree as ET
+
+          reports = glob.glob('app/build/test-results/testDebugUnitTest/*.xml')
+          found_failure = False
+          for report in reports:
+              root = ET.parse(report).getroot()
+              for case in root.iter('testcase'):
+                  for failure in list(case):
+                      if failure.tag not in ('failure', 'error'):
+                          continue
+                      found_failure = True
+                      detail = ' '.join((failure.attrib.get('message', ''), failure.text or '')).strip()
+                      detail = detail.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+                      print(f"::error title={case.attrib.get('classname', '')}.{case.attrib.get('name', '')}::{detail}")
+          if not reports:
+              print('::warning::No unit-test XML reports were produced.')
+          elif not found_failure:
+              print('Unit-test XML reports contain no failing test cases.')
+          PY
+
+      - name: Upload unit test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mixterial-unit-test-reports
+          path: app/build/test-results/testDebugUnitTest/*.xml
+          if-no-files-found: warn
+
       - name: Run Android lint
         run: ./gradlew --no-daemon --stacktrace lintDebug
 
