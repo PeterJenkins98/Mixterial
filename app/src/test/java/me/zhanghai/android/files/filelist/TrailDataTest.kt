@@ -37,7 +37,7 @@ class TrailDataTest {
         val atParent = atChild.navigateTo(childScrollState, path("/root"))
         assertEquals("/root", atParent.currentPath.toString())
 
-        val restoredChild = atParent.navigateUp()!!
+        val restoredChild = atParent.navigateTo(TestParcelable(), path("/root/child"))
         assertEquals("/root/child", restoredChild.currentPath.toString())
         assertSame(childScrollState, restoredChild.pendingState)
     }
