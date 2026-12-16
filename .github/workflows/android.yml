@@ -17,8 +17,8 @@ jobs:
       with:
         distribution: 'temurin'
         java-version: '21'
-    - name: Build with Gradle
-      run: ./gradlew assembleDebug lintVitalRelease
+    - name: Build, test, and lint with Gradle
+      run: ./gradlew --no-daemon --stacktrace assembleDebug testDebugUnitTest lintDebug
     - name: Upload artifact
       uses: actions/upload-artifact@v4
       with:
