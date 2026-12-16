@@ -55,7 +55,7 @@ jobs:
             exit 1
           fi
 
-      - name: Check APK manifest for Google services and Mixterial authorities
+      - name: Check APK manifest for Google service entries
         run: |
           AAPT="$ANDROID_HOME/build-tools/37.0.0/aapt"
           APK=app/build/outputs/apk/debug/app-debug.apk
@@ -65,9 +65,15 @@ jobs:
             echo "::error title=Unexpected Google service manifest entry::$(printf '%s' "$matches" | tr '\n' ';')"
             exit 1
           fi
+
+      - name: Check packaged provider authority resources
+        run: |
+          AAPT="$ANDROID_HOME/build-tools/37.0.0/aapt"
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          "$AAPT" dump resources --values "$APK" > apk-resources.txt
           for authority in io.github.peterjenkins98.mixterial.app_provider io.github.peterjenkins98.mixterial.file_provider; do
-            if ! grep -Fq "$authority" merged-manifest.txt; then
-              echo "::error title=Missing provider authority::$authority not found in merged APK manifest"
+            if ! grep -Fq "$authority" apk-resources.txt; then
+              echo "::error title=Missing provider authority resource::$authority not found in packaged APK resources"
               exit 1
             fi
           done
