@@ -37,8 +37,14 @@ jobs:
             "cmake;3.22.1" \
             "ndk;30.0.16248370"
 
-      - name: Build, test, and lint
-        run: ./gradlew --no-daemon --stacktrace assembleDebug testDebugUnitTest lintDebug
+      - name: Assemble debug APK
+        run: ./gradlew --no-daemon --stacktrace assembleDebug
+
+      - name: Run unit tests
+        run: ./gradlew --no-daemon --stacktrace testDebugUnitTest
+
+      - name: Run Android lint
+        run: ./gradlew --no-daemon --stacktrace lintDebug
 
       - name: Verify Google service independence
         run: |

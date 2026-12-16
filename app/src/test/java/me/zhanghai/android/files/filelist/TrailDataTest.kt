@@ -21,7 +21,7 @@ class TrailDataTest {
         val trail = TrailData.of(path("/root"))
 
         val atChild = trail.navigateTo(parentScrollState, path("/root/child"))
-        assertEquals(listOf("/", "/root", "/root/child"), atChild.trail.map(Path::toString))
+        assertEquals(listOf("/", "/root", "/root/child"), atChild.trail.map { it.toString() })
 
         val backAtParent = atChild.navigateUp()!!
         assertEquals("/root", backAtParent.currentPath.toString())
@@ -48,7 +48,7 @@ class TrailDataTest {
 
         val atSibling = trail.navigateTo(TestParcelable(), path("/root/second"))
 
-        assertEquals(listOf("/", "/root", "/root/second"), atSibling.trail.map(Path::toString))
+        assertEquals(listOf("/", "/root", "/root/second"), atSibling.trail.map { it.toString() })
         assertEquals("/root", atSibling.navigateUp()!!.currentPath.toString())
     }
 
@@ -58,7 +58,7 @@ class TrailDataTest {
     }
 
     private fun path(value: String): Path {
-        val normalized = "/" + value.split('/').filter(String::isNotEmpty).joinToString("/")
+        val normalized = "/" + value.split('/').filter { it.isNotEmpty() }.joinToString("/")
         return Proxy.newProxyInstance(
             Path::class.java.classLoader,
             arrayOf(Path::class.java)
