@@ -1,0 +1,45 @@
+# Navigation state audit (pre-refactor)
+
+**Scope:** record the existing single-browser state boundary before introducing tabs or panes. No navigation behavior is changed by this audit. The file list remains single-context today; this is not a feature completion claim.
+
+## Current ownership
+
+| State / behavior | Current owner | Persistence / caveat |
+|---|---|---|
+| Current path and breadcrumb ancestry | `FileListViewModel.trailLiveData` → `TrailData` | ViewModel lifetime only; `FileListViewModel` has a `TODO` for `SavedStateHandle`. The trail is the current path's ancestor chain, not a general browser back/forward history. |
+| Per-location list scroll state | `TrailData.states` | Stores Android `Parcelable` layout-manager state for trail entries. `pendingState` consumes and clears the selected entry when the list finishes loading. |
+| Sort and view mode | `FileSortOptionsLiveData`, `FileViewTypeLiveData` | Falls back to global settings, with path-specific `PathSettings` overrides. Not currently an independent snapshot owned by a navigation context. |
+| Search execution state | `FileListViewModel._searchStateLiveData` | In-memory `isSearching` and query. Search source is swapped when path/query changes. |
+| Search widget expansion and text | `searchViewExpandedLiveData`, `_searchViewQueryLiveData` in the ViewModel | Survives a configuration change with the ViewModel, but not a process-death restore. |
+| Selection | `_selectedFilesLiveData` in the ViewModel | One mutable set per ViewModel. No per-location/tab snapshot or explicit stale-item reconciliation. |
+| Copy/cut paste buffer | Companion-object `_pasteStateLiveData` in `FileListViewModel` | Shared process-wide across ViewModel instances, not scoped to a browser context. |
+| File picker mode/options | `_pickOptionsLiveData` in the ViewModel | Request/lifecycle state; must not accidentally leak between future tabs. |
+| Breadcrumb presentation | `BreadcrumbLiveData` derives from `TrailLiveData` and `NavigationRootMapLiveData`; `BreadcrumbLayout` renders | No separate persisted model. Breadcrumb taps navigate by `Path`; long-press menus copy path or open a new task. |
+| Navigation drawer | `NavigationFragment` and `NavigationItemListLiveData` | UI integration. It observes the current path through `FileListFragment`; it does not own the browser location. |
+| File-operation execution | `FileJobService` and file-job classes | Separate service/job lifecycle. Future cross-pane actions should reuse this queue and conflict/cancel behavior rather than add a second transfer engine. |
+| Initial route / external intent | `FileListFragment.onActivityCreated` and `Args` | Used only when the ViewModel has no trail; covers view/open-document/create-document and app-specific actions. Keep this route behavior when workspace restoration is added. |
+
+## Navigation seam details
+
+- `FileListFragment` obtains a `FileListViewModel` through its `viewModels` helper. On first creation it converts the incoming intent and default directory into a `Path`, then calls `resetTo`. On later configuration recreation it reuses the ViewModel and does not reapply the initial path.
+- `FileListFragment.navigateTo` collapses search, takes `GridLayoutManager.onSaveInstanceState()`, and calls `viewModel.navigateTo(state, path)`. The current list observer restores the consumed `pendingState` after a successful file-list load.
+- `TrailData.navigateTo` treats the new path's ancestor chain as a breadcrumb path: navigating to an ancestor keeps the descendant branch and its saved scroll state; a descendant extends the chain; a non-prefix/sibling route replaces the old branch. This does **not** implement the blueprint's desired independent back/forward history.
+- Sort/view settings are path-keyed preferences where configured, but search, selection, expanded search UI, picker mode and clipboard state are not grouped into a reusable location snapshot.
+- `app/src/test` did not exist in the baseline. `testDebugUnitTest` therefore had no navigation model tests. `TrailDataTest` is the first regression test seam; it covers the existing breadcrumb/scroll semantics before refactoring, not the future workspace model.
+
+## Required model and migration guardrails
+
+1. Introduce a pure, versioned navigation-state model (`BrowserTab`, `BrowserPane`, `BrowserWorkspace`) before adding UI tabs. Keep the first migration behavior-equivalent in single-tab mode.
+2. Make state ownership explicit. At minimum decide how each tab retains its path trail, per-path scroll state, sort/view, search query and expansion, selection, and pane association. Avoid sharing mutable collections between tabs.
+3. Treat path/provider references as potentially stale or permission-revoked during restore. Do not put remote credentials into navigation snapshots; validate serialization and avoid embedding secrets.
+4. Define intent-opening, back-order, close-tab, and final-tab behavior before moving fragment callbacks.
+5. Keep clipboard/file-job lifecycle distinct from tab selection where appropriate. Copy/move should continue through existing `FileJobService`; a tab switch must not cancel a valid running file job.
+6. Add pure model tests first, then lifecycle/restoration tests, then UI/accessibility behavior tests. Do not extract/refactor `FileListViewModel` until the state-model tests specify restoration and independent-context expectations.
+
+## Next test increments
+
+- Pure tests for immutable `BrowserTab` mutations and stable IDs.
+- Independent two-tab paths, sort/view/search state and saved scroll restoration.
+- Active-tab/pane selection, close/reorder/duplicate semantics, and process restore with invalidated paths.
+- Back stack precedence across dialogs, search, pane focus and per-tab path history.
+- Existing-intent regression and same-provider/SAF transfer tests, including cancellation and provider failures.
