@@ -1,21 +1,29 @@
-# Material Files
+# Mixterial
 
-[本文中文版](README_zh-CN.md)
+**A Google-independent, GPL-licensed Android file manager in development.** Mixterial is a fork of [Material Files](https://github.com/zhanghai/MaterialFiles), intended to add stronger multi-location navigation and local audio/video playback while preserving its clean interface and Linux-aware file handling.
 
-[![Android CI status](https://github.com/zhanghai/MaterialFiles/workflows/Android%20CI/badge.svg)](https://github.com/zhanghai/MaterialFiles/actions) [![GitHub release](https://img.shields.io/github/v/release/zhanghai/MaterialFiles)](https://github.com/zhanghai/MaterialFiles/releases) [![License](https://img.shields.io/github/license/zhanghai/MaterialFiles?color=blue)](LICENSE)
+## Google-free commitment
 
-An open source Material Design file manager, for Android 5.0+.
+Mixterial is intended to work without Google Play Services, Firebase, a Google account, Google APIs, proprietary Google analytics, or a Google-hosted runtime service. Google Play will not be required to install or use the app; F-Droid and direct source/release distribution are the intended open channels. This describes runtime/service independence, not the origin of every open-source library or Android build tool. The inherited upstream build currently contains optional Firebase/Google Services integration; that integration must be removed from the public Mixterial build and audited before claiming a Google-free release.
 
-[<img alt="Get it on Google Play" src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" width="240">](https://play.google.com/store/apps/details?id=me.zhanghai.android.files) [<img alt="Get it on F-Droid" src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" width="240">](https://f-droid.org/packages/me.zhanghai.android.files) [<img alt="Get it on GitHub" src="https://raw.githubusercontent.com/Kunzisoft/Github-badge/main/get-it-on-github.png" width="240">](https://github.com/zhanghai/MaterialFiles/releases/latest/download/app-release-universal.apk)
+## Project status
 
-[Help translation on Transifex](https://www.transifex.com/zhanghai/MaterialFiles/) ([Search Android & GNOME translations](https://translations.zhanghai.me/), [Microsoft language resources](https://learn.microsoft.com/en-us/globalization/reference/microsoft-language-resources), [MIME type translations](https://gitlab.freedesktop.org/xdg/shared-mime-info/-/tree/master/po))
+This is an early-stage fork. The repository currently contains the upstream Material Files source, project plans, and fork setup changes; Mixterial’s navigation and in-app media-player features are not implemented yet. **There is no Mixterial release APK available.** The public branch is [`work/navigation-media-parity`](https://github.com/PeterJenkins98/Mixterial/tree/work/navigation-media-parity).
+
+Planned focus: local file navigation with tabs and an adaptive two-pane layout; local audio/video playback with a queue and background controls; and later, selected archive/viewer/editor improvements. No new cloud-account or server features are planned. The app aims to remain GPL-3.0-or-later; third-party dependency and asset licenses still require review before release.
+
+Mixterial is an independent community fork and is not affiliated with the Material Files or MiXplorer developers. Upstream copyright and license notices are retained.
+
+## Upstream reference material
+
+The remaining screenshots and feature notes below were inherited from Material Files documentation. They describe the **upstream baseline**, not a claim that every feature is implemented, retained, or Google-free in Mixterial. Do not use the upstream download links for Mixterial.
 
 ## Preview
 
 <p><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="32%" /> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="32%" /> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="32%" />
 <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="32%" /> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.png" width="32%" /> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6.png" width="32%" /></p>
 
-## Features
+## Inherited upstream feature overview (not Mixterial feature claims)
 
 - Open source: Lightweight, clean and secure.
 - Material Design: Follows Material Design guidelines, with attention into details.
@@ -28,7 +36,7 @@ An open source Material Design file manager, for Android 5.0+.
 - Robust: Uses Linux system calls under the hood, not yet another [`ls` parser](https://news.ycombinator.com/item?id=7994720).
 - Well-implemented: Built upon the right things, including [Java NIO2 File API](https://docs.oracle.com/javase/8/docs/api/java/nio/file/package-summary.html) and [LiveData](https://developer.android.com/topic/libraries/architecture/livedata).
 
-## Why Material Files?
+## Why Material Files? (upstream context)
 
 Because I like Material Design, and clean Material Design.
 

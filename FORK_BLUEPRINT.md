@@ -11,6 +11,10 @@
 
 Build a GPL-licensed Material Files derivative that preserves its clean Material interface and Linux-aware file engine while bringing its **local file navigation** and **on-device media playback** much closer to MiXplorer’s power-user workflows. The app should remain useful without network access, cloud accounts, proprietary services, or a backend.
 
+### Google-free requirement
+
+Mixterial is intended to run without Google Play Services, Firebase, Google accounts, Google APIs, proprietary Google analytics, or a Google-hosted runtime service. Google Play must not be required for installation or use; F-Droid and direct source/release distribution are the intended open channels. “Google-free” here means independent of Google proprietary services, not that Android itself or every open-source library was created outside Google. The existing upstream build contains optional Firebase/Google Services integration; remove it from the public Mixterial build and audit all runtime dependencies before publicly claiming Google-free status.
+
 ### Primary success criteria
 
 1. Users can work in multiple independent folder contexts without losing each context’s location, sort/view state, selection, search, or scroll position.
@@ -29,7 +33,7 @@ Build a GPL-licensed Material Files derivative that preserves its clean Material
 
 ## 2. Repository baseline and architecture observations
 
-This is a complete local clone of the upstream repository, including its Git history and tags—not merely a copied APK. The original Git remote is retained as `upstream`; no new public GitHub repository has been created because no destination account/name was provided.
+This is a complete clone of the upstream repository, including Git history and tags—not merely a copied APK. The Mixterial repo is `https://github.com/PeterJenkins98/Mixterial`; the local working branch is `work/navigation-media-parity`. `origin` points to the Mixterial repo and `upstream` to the original Material Files repo (fetch-only). The latest confirmed branch commit before this README update was `00f03065`; check the current branch/remotes/status before continuing. The feature work remains unimplemented.
 
 - **Language/UI:** Kotlin, Android Views, Fragments, ViewBinding, Material Components, ViewModels/LiveData and coroutines. The codebase is not Compose-first; follow its established UI patterns unless a later architecture decision justifies otherwise.
 - **Build baseline:** `app/build.gradle` currently sets namespace/application ID to `me.zhanghai.android.files`, min SDK 23, target SDK 36, version 1.7.5 / code 40, and compile SDK 37. Before distributing a fork, assign a distinct application ID and app label so it installs beside upstream rather than replacing it.
