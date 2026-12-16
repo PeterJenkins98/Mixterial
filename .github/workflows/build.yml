@@ -46,27 +46,49 @@ jobs:
       - name: Run Android lint
         run: ./gradlew --no-daemon --stacktrace lintDebug
 
-      - name: Verify Google service independence
+      - name: Check resolved runtime dependencies
         run: |
           ./gradlew --no-daemon :app:dependencies --configuration debugRuntimeClasspath > runtime-dependencies.txt
-          if grep -iE 'firebase|play-services|com\.google\.android\.gms' runtime-dependencies.txt; then
-            echo 'Unexpected Firebase or Google Play Services dependency found.'
+          matches=$(grep -inE 'firebase|play-services|com\.google\.android\.gms' runtime-dependencies.txt || true)
+          if [ -n "$matches" ]; then
+            echo "::error title=Unexpected runtime dependency::$(printf '%s' "$matches" | tr '\n' ';')"
             exit 1
           fi
+
+      - name: Check APK manifest for Google services and Mixterial authorities
+        run: |
           AAPT="$ANDROID_HOME/build-tools/37.0.0/aapt"
           APK=app/build/outputs/apk/debug/app-debug.apk
           "$AAPT" dump xmltree "$APK" AndroidManifest.xml > merged-manifest.txt
-          if grep -iE 'firebase|com\.google\.android\.gms|play-services' merged-manifest.txt; then
-            echo 'Unexpected Google service entry found in the APK manifest.'
+          matches=$(grep -inE 'firebase|com\.google\.android\.gms|play-services' merged-manifest.txt || true)
+          if [ -n "$matches" ]; then
+            echo "::error title=Unexpected Google service manifest entry::$(printf '%s' "$matches" | tr '\n' ';')"
             exit 1
           fi
-          "$AAPT" dump badging "$APK" > apk-badging.txt
-          grep -Fq "package: name='io.github.peterjenkins98.mixterial'" apk-badging.txt
-          grep -Fq 'io.github.peterjenkins98.mixterial.app_provider' merged-manifest.txt
-          grep -Fq 'io.github.peterjenkins98.mixterial.file_provider' merged-manifest.txt
-          grep -Fq 'Mixterial' apk-badging.txt
+          for authority in io.github.peterjenkins98.mixterial.app_provider io.github.peterjenkins98.mixterial.file_provider; do
+            if ! grep -Fq "$authority" merged-manifest.txt; then
+              echo "::error title=Missing provider authority::$authority not found in merged APK manifest"
+              exit 1
+            fi
+          done
+
+      - name: Check packaged application ID and label
+        run: |
+          AAPT="$ANDROID_HOME/build-tools/37.0.0/aapt"
+          "$AAPT" dump badging app/build/outputs/apk/debug/app-debug.apk > apk-badging.txt
+          if ! grep -Fq "package: name='io.github.peterjenkins98.mixterial'" apk-badging.txt; then
+            echo '::error title=Incorrect APK application ID::Expected io.github.peterjenkins98.mixterial'
+            exit 1
+          fi
+          if ! grep -Fq 'Mixterial' apk-badging.txt; then
+            echo '::error title=Incorrect APK app label::Mixterial not found in APK badging'
+            exit 1
+          fi
+
+      - name: Check static shortcut targets
+        run: |
           if grep -Fq 'android:targetPackage="me.zhanghai.android.files"' app/src/main/res/xml/shortcuts.xml; then
-            echo 'Static shortcuts still target the upstream application ID.'
+            echo '::error title=Shortcut targets upstream package::Static shortcut still targets me.zhanghai.android.files'
             exit 1
           fi
 
