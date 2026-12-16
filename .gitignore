@@ -6,5 +6,10 @@
 /local.properties
 /signing.jks
 /signing.properties
+/release-signing/
+*.jks
+*.keystore
+*.p12
+*.pfx
 .DS_Store
 *.iml
