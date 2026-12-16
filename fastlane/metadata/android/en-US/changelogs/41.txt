@@ -1,0 +1,6 @@
+Mixterial 0.1.0-preview.1 — limited preview
+
+- First Mixterial-branded preview, based on Material Files 1.7.5.
+- Uses a distinct application ID so it can install alongside Material Files.
+- This preview does not yet include tabbed browsing, adaptive two-pane browsing, or an in-app audio/video player.
+- Existing remote-storage and FTP-server features are inherited from the upstream base; use only with hosts and networks you trust.

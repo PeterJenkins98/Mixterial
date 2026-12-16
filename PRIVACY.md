@@ -14,11 +14,13 @@ File operations on local storage and locations you select are performed through 
 
 ## Network connections
 
-The application may make network connections when you use inherited remote-storage or file-server features, or when you explicitly open a network location. Those connections go to the host or service you configure or select, not to a Mixterial account backend. The remote host may receive connection metadata such as your network address and any credentials or file data required by the protocol. Review that host's privacy and security practices, and use trusted endpoints. Opening external links or sharing content with another app is governed by the destination website, Android, and the selected app.
+The application may make network connections when you use inherited remote-storage, LAN-discovery, or file-server features, or when you explicitly open a network location. Those connections go to the host or service you configure or select, not to a Mixterial account backend. The remote host may receive connection metadata such as your network address and any credentials or file data required by the protocol. Review that host's privacy and security practices, and use trusted endpoints. Opening external links or sharing content with another app is governed by the destination website, Android, and the selected app.
+
+The current build initializes its SMB library during application startup; this may invoke operating-system hostname/address resolution. A packet-level runtime audit has not yet established whether startup causes any external traffic. Do not interpret the dependency/manifest checks as proof that no network traffic occurs.
 
 ## Third-party components
 
-Mixterial uses open-source Android libraries. Their source code and licenses are reviewed as part of project maintenance. The app does not use a proprietary analytics service. This notice does not describe data handling by Android, device vendors, remote hosts, websites, or third-party apps.
+Mixterial includes open-source Android and native components and displays selected notices under About > Licenses. The complete direct, transitive, and native license inventory for this limited preview is still being verified; do not treat the current notice list as a completed compliance audit. The debug build's automated checks found no Firebase or Google Play Services runtime dependency or manifest entry, but those checks do not cover every third-party component or runtime network behavior. This notice does not describe data handling by Android, device vendors, remote hosts, websites, or third-party apps.
 
 ## Changes and contact
 
