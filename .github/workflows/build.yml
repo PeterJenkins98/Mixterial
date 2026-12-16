@@ -40,6 +40,19 @@ jobs:
       - name: Build, test, and lint
         run: ./gradlew --no-daemon --stacktrace assembleDebug testDebugUnitTest lintDebug
 
+      - name: Verify Google service independence
+        run: |
+          ./gradlew --no-daemon :app:dependencies --configuration debugRuntimeClasspath > runtime-dependencies.txt
+          if grep -iE 'firebase|play-services|com\.google\.android\.gms' runtime-dependencies.txt; then
+            echo 'Unexpected Firebase or Google Play Services dependency found.'
+            exit 1
+          fi
+          "$ANDROID_HOME/build-tools/37.0.0/aapt" dump xmltree app/build/outputs/apk/debug/app-debug.apk AndroidManifest.xml > merged-manifest.txt
+          if grep -iE 'firebase|com\.google\.android\.gms|play-services' merged-manifest.txt; then
+            echo 'Unexpected Google service entry found in the APK manifest.'
+            exit 1
+          fi
+
       - name: Upload debug APK
         if: success()
         uses: actions/upload-artifact@v4

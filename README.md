@@ -4,7 +4,7 @@
 
 ## Google-free commitment
 
-Mixterial is intended to work without Google Play Services, Firebase, a Google account, Google APIs, proprietary Google analytics, or a Google-hosted runtime service. Google Play will not be required to install or use the app; F-Droid and direct source/release distribution are the intended open channels. This describes runtime/service independence, not the origin of every open-source library or Android build tool. The inherited upstream build currently contains optional Firebase/Google Services integration; that integration must be removed from the public Mixterial build and audited before claiming a Google-free release.
+Mixterial is intended to work without Google Play Services, Firebase, a Google account, Google APIs, proprietary Google analytics, or a Google-hosted runtime service. Google Play will not be required to install or use the app; F-Droid and direct source/release distribution are the intended open channels. This describes runtime/service independence, not the origin of every open-source library or Android build tool. The upstream baseline included optional Firebase/Google Services integration; this branch removes those build and source hooks. We will not claim a Google-free release until the resolved runtime dependencies, packaged manifest, and network behavior have been verified.
 
 ## Project status
 

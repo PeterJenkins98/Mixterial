@@ -1,64 +1,25 @@
-# Privacy Policy
+# Mixterial Privacy Notice
 
-Hai Zhang built the Material Files app as an Open Source app. This SERVICE is provided by Hai Zhang at no cost and is intended for use as is.
+_Last updated: December 16, 2026_
 
-This page is used to inform visitors regarding my policies with the collection, use, and disclosure of Personal Information if anyone decided to use my Service.
+Mixterial is an open-source file manager based on Material Files. It can work with files stored on the device and with locations that the user explicitly configures or opens. This notice describes the Mixterial application; it is not a privacy policy for Android, your device manufacturer, a remote server, or another app you choose to use.
 
-If you choose to use my Service, then you agree to the collection and use of information in relation to this policy. The Personal Information that I collect is used for providing and improving the Service. I will not use or share your information with anyone except as described in this Privacy Policy.
+## Accounts, analytics, and diagnostics
 
-The terms used in this Privacy Policy have the same meanings as in our Terms and Conditions, which is accessible at Material Files unless otherwise defined in this Privacy Policy.
+Mixterial does not operate a user-account service or a Mixterial-hosted backend. The default Mixterial build does not include Google Play Services, Firebase Analytics, Firebase Crashlytics, or an analytics/crash-reporting SDK. The app does not automatically send crash reports or usage analytics to the Mixterial maintainers.
 
-## Information Collection and Use
+## Files and settings
 
-For a better experience, while using our Service, I may require you to provide us with certain personally identifiable information. The information that I request will be retained on your device and is not collected by me in any way.
+File operations on local storage and locations you select are performed through Android's storage APIs and the app's file providers. The app stores operational preferences and browsing data (such as configured locations, bookmarks, and settings) on the device. Files are not sent to Mixterial maintainers. Use Android's storage permissions and document-picker grants carefully, and protect your device if it contains sensitive files.
 
-The app does use third party services that may collect information used to identify you.
+## Network connections
 
-Link to privacy policy of third party service providers used by the app
+The application may make network connections when you use inherited remote-storage or file-server features, or when you explicitly open a network location. Those connections go to the host or service you configure or select, not to a Mixterial account backend. The remote host may receive connection metadata such as your network address and any credentials or file data required by the protocol. Review that host's privacy and security practices, and use trusted endpoints. Opening external links or sharing content with another app is governed by the destination website, Android, and the selected app.
 
-- [Google Play Services](https://policies.google.com/privacy)
-- [Google Analytics for Firebase](https://policies.google.com/privacy)
-- [Firebase Crashlytics](https://firebase.google.com/support/privacy)
+## Third-party components
 
-## Log Data
+Mixterial uses open-source Android libraries. Their source code and licenses are reviewed as part of project maintenance. The app does not use a proprietary analytics service. This notice does not describe data handling by Android, device vendors, remote hosts, websites, or third-party apps.
 
-I want to inform you that whenever you use my Service, in a case of an error in the app I collect data and information (through third party products) on your phone called Log Data. This Log Data may include information such as your device Internet Protocol (“IP”) address, device name, operating system version, the configuration of the app when utilizing my Service, the time and date of your use of the Service, and other statistics.
+## Changes and contact
 
-## Cookies
-
-Cookies are files with a small amount of data that are commonly used as anonymous unique identifiers. These are sent to your browser from the websites that you visit and are stored on your device's internal memory.
-
-This Service does not use these “cookies” explicitly. However, the app may use third party code and libraries that use “cookies” to collect information and improve their services. You have the option to either accept or refuse these cookies and know when a cookie is being sent to your device. If you choose to refuse our cookies, you may not be able to use some portions of this Service.
-
-## Service Providers
-
-I may employ third-party companies and individuals due to the following reasons:
-
-- To facilitate our Service;
-- To provide the Service on our behalf;
-- To perform Service-related services; or
-- To assist us in analyzing how our Service is used.
-
-I want to inform users of this Service that these third parties have access to your Personal Information. The reason is to perform the tasks assigned to them on our behalf. However, they are obligated not to disclose or use the information for any other purpose.
-
-## Security
-
-I value your trust in providing us your Personal Information, thus we are striving to use commercially acceptable means of protecting it. But remember that no method of transmission over the internet, or method of electronic storage is 100% secure and reliable, and I cannot guarantee its absolute security.
-
-## Links to Other Sites
-
-This Service may contain links to other sites. If you click on a third-party link, you will be directed to that site. Note that these external sites are not operated by me. Therefore, I strongly advise you to review the Privacy Policy of these websites. I have no control over and assume no responsibility for the content, privacy policies, or practices of any third-party sites or services.
-
-## Children’s Privacy
-
-These Services do not address anyone under the age of 13\. I do not knowingly collect personally identifiable information from children under 13\. In the case I discover that a child under 13 has provided me with personal information, I immediately delete this from our servers. If you are a parent or guardian and you are aware that your child has provided us with personal information, please contact me so that I will be able to do necessary actions.
-
-## Changes to This Privacy Policy
-
-I may update our Privacy Policy from time to time. Thus, you are advised to review this page periodically for any changes. I will notify you of any changes by posting the new Privacy Policy on this page. These changes are effective immediately after they are posted on this page.
-
-## Contact Us
-
-If you have any questions or suggestions about my Privacy Policy, do not hesitate to contact me at https://github.com/zhanghai/MaterialFiles.
-
-This privacy policy page was created at [privacypolicytemplate.net](https://privacypolicytemplate.net) and modified/generated by [App Privacy Policy Generator](https://app-privacy-policy-generator.firebaseapp.com/)
+This notice may be updated as the application changes. Questions or corrections can be raised through the [Mixterial repository](https://github.com/PeterJenkins98/Mixterial).
