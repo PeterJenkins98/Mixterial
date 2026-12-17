@@ -41,7 +41,7 @@ class FileSortOptionsLiveData(pathLiveData: LiveData<Path>) : MediatorLiveData<F
         putValue(valueCompat.copy(isDirectoriesFirst = isDirectoriesFirst))
     }
 
-    private fun putValue(value: FileSortOptions) {
+    fun putValue(value: FileSortOptions) {
         if (pathSortOptionsLiveData.value != null) {
             pathSortOptionsLiveData.putValue(value)
         } else {

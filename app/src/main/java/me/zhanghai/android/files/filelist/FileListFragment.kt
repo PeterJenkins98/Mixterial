@@ -32,6 +32,7 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.RequiresApi
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SearchView
 import androidx.appcompat.widget.Toolbar
@@ -280,64 +281,71 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         }
 
         if (!viewModel.hasTrail) {
-            var path = argsPath
-            val intent = args.intent
-            var pickOptions: PickOptions? = null
-            when (val action = intent.action) {
-                Intent.ACTION_GET_CONTENT, Intent.ACTION_OPEN_DOCUMENT,
-                Intent.ACTION_CREATE_DOCUMENT -> {
-                    val mode = if (action == Intent.ACTION_CREATE_DOCUMENT) {
-                        PickOptions.Mode.CREATE_FILE
-                    } else {
-                        PickOptions.Mode.OPEN_FILE
-                    }
-                    val mimeType = intent.type?.asMimeTypeOrNull() ?: MimeType.ANY
-                    val fileName = if (mode == PickOptions.Mode.CREATE_FILE) {
-                        intent.getStringExtra(Intent.EXTRA_TITLE)?.asFileNameOrNull()?.value
-                            ?: mimeType.extension?.let { "file.$it" } ?: "file"
-                    } else {
-                        null
-                    }
-                    val readOnly = action == Intent.ACTION_GET_CONTENT
-                    val extraMimeTypes = if (mode == PickOptions.Mode.OPEN_FILE) {
-                        intent.getStringArrayExtra(Intent.EXTRA_MIME_TYPES)
-                            ?.mapNotNull { it.asMimeTypeOrNull() }?.takeIfNotEmpty()
-                    } else {
-                        null
-                    }
-                    val mimeTypes = extraMimeTypes ?: listOf(mimeType)
-                    val localOnly = intent.getBooleanExtra(Intent.EXTRA_LOCAL_ONLY, false)
-                    val allowMultiple = mode != PickOptions.Mode.CREATE_FILE &&
-                        intent.getBooleanExtra(Intent.EXTRA_ALLOW_MULTIPLE, false)
-                    pickOptions =
-                        PickOptions(mode, fileName, readOnly, mimeTypes, localOnly, allowMultiple)
-                }
-                Intent.ACTION_OPEN_DOCUMENT_TREE -> {
-                    val localOnly = intent.getBooleanExtra(Intent.EXTRA_LOCAL_ONLY, false)
-                    pickOptions = PickOptions(
-                        PickOptions.Mode.OPEN_DIRECTORY, null, false, emptyList(), localOnly, false
-                    )
-                }
-                ACTION_VIEW_DOWNLOADS ->
-                    path = Paths.get(
-                        Environment.getExternalStoragePublicDirectory(
-                            Environment.DIRECTORY_DOWNLOADS
-                        ).path
-                    )
-                else ->
-                    if (path != null) {
-                        val mimeType = intent.type?.asMimeTypeOrNull()
-                        if (mimeType != null && path.isArchiveFile(mimeType)) {
-                            path = path.createArchiveRootPath()
+            val savedWorkspace = savedInstanceState?.getParcelable<BrowserWorkspace>(
+                STATE_BROWSER_WORKSPACE
+            )
+            if (savedWorkspace != null) {
+                viewModel.restoreBrowserWorkspace(savedWorkspace)
+            } else {
+                var path = argsPath
+                val intent = args.intent
+                var pickOptions: PickOptions? = null
+                when (val action = intent.action) {
+                    Intent.ACTION_GET_CONTENT, Intent.ACTION_OPEN_DOCUMENT,
+                    Intent.ACTION_CREATE_DOCUMENT -> {
+                        val mode = if (action == Intent.ACTION_CREATE_DOCUMENT) {
+                            PickOptions.Mode.CREATE_FILE
+                        } else {
+                            PickOptions.Mode.OPEN_FILE
                         }
+                        val mimeType = intent.type?.asMimeTypeOrNull() ?: MimeType.ANY
+                        val fileName = if (mode == PickOptions.Mode.CREATE_FILE) {
+                            intent.getStringExtra(Intent.EXTRA_TITLE)?.asFileNameOrNull()?.value
+                                ?: mimeType.extension?.let { "file.$it" } ?: "file"
+                        } else {
+                            null
+                        }
+                        val readOnly = action == Intent.ACTION_GET_CONTENT
+                        val extraMimeTypes = if (mode == PickOptions.Mode.OPEN_FILE) {
+                            intent.getStringArrayExtra(Intent.EXTRA_MIME_TYPES)
+                                ?.mapNotNull { it.asMimeTypeOrNull() }?.takeIfNotEmpty()
+                        } else {
+                            null
+                        }
+                        val mimeTypes = extraMimeTypes ?: listOf(mimeType)
+                        val localOnly = intent.getBooleanExtra(Intent.EXTRA_LOCAL_ONLY, false)
+                        val allowMultiple = mode != PickOptions.Mode.CREATE_FILE &&
+                            intent.getBooleanExtra(Intent.EXTRA_ALLOW_MULTIPLE, false)
+                        pickOptions =
+                            PickOptions(mode, fileName, readOnly, mimeTypes, localOnly, allowMultiple)
                     }
-            }
-            if (path == null) {
-                path = Settings.FILE_LIST_DEFAULT_DIRECTORY.valueCompat
-            }
-            viewModel.resetTo(path)
-            if (pickOptions != null) {
-                viewModel.pickOptions = pickOptions
+                    Intent.ACTION_OPEN_DOCUMENT_TREE -> {
+                        val localOnly = intent.getBooleanExtra(Intent.EXTRA_LOCAL_ONLY, false)
+                        pickOptions = PickOptions(
+                            PickOptions.Mode.OPEN_DIRECTORY, null, false, emptyList(), localOnly, false
+                        )
+                    }
+                    ACTION_VIEW_DOWNLOADS ->
+                        path = Paths.get(
+                            Environment.getExternalStoragePublicDirectory(
+                                Environment.DIRECTORY_DOWNLOADS
+                            ).path
+                        )
+                    else ->
+                        if (path != null) {
+                            val mimeType = intent.type?.asMimeTypeOrNull()
+                            if (mimeType != null && path.isArchiveFile(mimeType)) {
+                                path = path.createArchiveRootPath()
+                            }
+                        }
+                }
+                if (path == null) {
+                    path = Settings.FILE_LIST_DEFAULT_DIRECTORY.valueCompat
+                }
+                viewModel.resetTo(path)
+                if (pickOptions != null) {
+                    viewModel.pickOptions = pickOptions
+                }
             }
         }
         viewModel.currentPathLiveData.observe(viewLifecycleOwner) { onCurrentPathChanged(it) }
@@ -368,6 +376,22 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         Settings.FILE_LIST_SHOW_HIDDEN_FILES.observe(viewLifecycleOwner) {
             onShowHiddenFilesChanged(it)
         }
+        viewModel.browserWorkspaceLiveData.observe(viewLifecycleOwner) {
+            updateTabsMenuItem()
+        }
+        viewModel.applyPendingLocationPreferences()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        val scrollState = if (this::layoutManager.isInitialized) {
+            layoutManager.onSaveInstanceState()
+        } else {
+            null
+        }
+        viewModel.snapshotBrowserWorkspace(scrollState)?.let {
+            outState.putParcelable(STATE_BROWSER_WORKSPACE, it)
+        }
+        super.onSaveInstanceState(outState)
     }
 
     override fun onResume() {
@@ -387,6 +411,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         menuBinding = MenuBinding.inflate(menu, inflater)
         menuBinding.viewSortItem.subMenu!!.setGroupDividerEnabledCompat(true)
         setUpSearchView()
+        updateTabsMenuItem()
     }
 
     private fun setUpSearchView() {
@@ -441,6 +466,63 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         updateViewSortMenuItems()
         updateSelectAllMenuItem()
         updateShowHiddenFilesMenuItem()
+        updateTabsMenuItem()
+    }
+
+    private fun updateTabsMenuItem() {
+        if (!this::menuBinding.isInitialized) return
+        val workspace = viewModel.browserWorkspace ?: return
+        menuBinding.tabsItem.title = getString(
+            R.string.file_list_action_tabs_count, workspace.primaryPane.tabs.size
+        )
+        menuBinding.tabsItem.isVisible = viewModel.pickOptions == null
+    }
+
+    private fun showTabsDialog() {
+        val workspace = viewModel.browserWorkspace ?: return
+        val pane = workspace.primaryPane
+        val labels = pane.tabs.map { tab ->
+            val path = tab.currentLocation.path.toUserFriendlyString()
+            if (tab.id == pane.activeTabId) "✓  $path" else path
+        }.toTypedArray()
+        val dialog = AlertDialog.Builder(requireContext())
+            .setTitle(R.string.file_list_tabs_title)
+            .setItems(labels) { _, index ->
+                viewModel.switchTab(pane.tabs[index].id, layoutManager.onSaveInstanceState())
+                syncSearchViewToActiveTab()
+            }
+            .setNeutralButton(R.string.file_list_action_new_tab) { _, _ ->
+                viewModel.openNewTab(layoutManager.onSaveInstanceState())
+                syncSearchViewToActiveTab()
+            }
+            .setPositiveButton(R.string.file_list_action_duplicate_tab) { _, _ ->
+                viewModel.duplicateActiveTab(layoutManager.onSaveInstanceState())
+                syncSearchViewToActiveTab()
+            }
+            .setNegativeButton(R.string.file_list_action_close_tab) { _, _ ->
+                viewModel.closeActiveTab(layoutManager.onSaveInstanceState())
+                syncSearchViewToActiveTab()
+            }
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_NEGATIVE).isEnabled = pane.tabs.size > 1
+            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).isEnabled = pane.canOpenTab
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = pane.canOpenTab
+        }
+        dialog.show()
+    }
+
+    private fun syncSearchViewToActiveTab() {
+        if (!this::menuBinding.isInitialized) return
+        val searchView = menuBinding.searchItem.actionView as FixQueryChangeSearchView
+        if (viewModel.isSearchViewExpanded) {
+            if (!menuBinding.searchItem.isActionViewExpanded) {
+                menuBinding.searchItem.expandActionView()
+            }
+            searchView.setQuery(viewModel.searchViewQuery, false)
+        } else if (menuBinding.searchItem.isActionViewExpanded) {
+            menuBinding.searchItem.collapseActionView()
+        }
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
@@ -494,6 +576,10 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             }
             R.id.action_view_sort_path_specific -> {
                 viewModel.isViewSortPathSpecific = !menuBinding.viewSortPathSpecificItem.isChecked
+                true
+            }
+            R.id.action_tabs -> {
+                showTabsDialog()
                 true
             }
             R.id.action_new_task -> {
@@ -609,6 +695,9 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             }
         }
         binding.emptyView.fadeToVisibilityUnsafe(stateful is Success && !hasFiles)
+        if (stateful is Success && files != null) {
+            viewModel.restoreSelectedFiles(files)
+        }
         if (files != null) {
             updateAdapterFileList()
         } else {
@@ -1621,6 +1710,8 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     }
 
     companion object {
+        private const val STATE_BROWSER_WORKSPACE = "browserWorkspace"
+
         private const val ACTION_VIEW_DOWNLOADS =
             "me.zhanghai.android.files.intent.action.VIEW_DOWNLOADS"
 
@@ -1714,7 +1805,8 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         val sortDirectoriesFirstItem: MenuItem,
         val viewSortPathSpecificItem: MenuItem,
         val selectAllItem: MenuItem,
-        val showHiddenFilesItem: MenuItem
+        val showHiddenFilesItem: MenuItem,
+        val tabsItem: MenuItem
     ) {
         companion object {
             fun inflate(menu: Menu, inflater: MenuInflater): MenuBinding {
@@ -1730,7 +1822,8 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                     menu.findItem(R.id.action_sort_directories_first),
                     menu.findItem(R.id.action_view_sort_path_specific),
                     menu.findItem(R.id.action_select_all),
-                    menu.findItem(R.id.action_show_hidden_files)
+                    menu.findItem(R.id.action_show_hidden_files),
+                    menu.findItem(R.id.action_tabs)
                 )
             }
         }

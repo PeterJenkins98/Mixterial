@@ -79,6 +79,22 @@ class BrowserWorkspaceTest {
     }
 
     @Test
+    fun paneEnforcesPracticalTabLimit() {
+        var pane = BrowserPane.single(
+            BrowserTab.create("tab-0", BrowserLocation(path("/folder-0")))
+        )
+        for (index in 1 until BrowserPane.MAX_TABS) {
+            pane = pane.openTab(
+                BrowserTab.create("tab-$index", BrowserLocation(path("/folder-$index"))),
+                activate = false
+            )
+        }
+
+        assertFalse(pane.canOpenTab)
+        assertEquals(BrowserPane.MAX_TABS, pane.tabs.size)
+    }
+
+    @Test
     fun workspaceTracksActivePaneAndFallsBackToPrimaryWhenSecondaryCloses() {
         val primaryTab = BrowserTab.create("primary-tab", BrowserLocation(path("/primary")))
         val secondaryTab = BrowserTab.create("secondary-tab", BrowserLocation(path("/secondary")))

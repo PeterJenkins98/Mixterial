@@ -101,15 +101,24 @@ data class BrowserPane(
     val activeTab: BrowserTab
         get() = tabs.first { it.id == activeTabId }
 
+    val canOpenTab: Boolean
+        get() = tabs.size < MAX_TABS
+
     fun selectTab(id: String): BrowserPane {
         require(tabs.any { it.id == id }) { "Cannot select a tab outside this pane" }
         return if (id == activeTabId) this else copy(activeTabId = id)
     }
 
     fun openTab(tab: BrowserTab, activate: Boolean = true): BrowserPane {
+        require(canOpenTab) { "A pane cannot contain more than $MAX_TABS tabs" }
         require(tabs.none { it.id == tab.id }) { "Tab ID already exists in this pane" }
         val newTabs = tabs.toMutableList().apply { add(tab) }
         return copy(tabs = newTabs, activeTabId = if (activate) tab.id else activeTabId)
+    }
+
+    fun updateTab(tab: BrowserTab): BrowserPane {
+        require(tabs.any { it.id == tab.id }) { "Cannot update a tab outside this pane" }
+        return copy(tabs = tabs.map { if (it.id == tab.id) tab else it })
     }
 
     /** The final tab is kept; callers can close the pane or navigate that tab elsewhere. */
@@ -136,6 +145,8 @@ data class BrowserPane(
     }
 
     companion object {
+        const val MAX_TABS = 12
+
         fun single(tab: BrowserTab): BrowserPane = BrowserPane(listOf(tab), tab.id)
     }
 }

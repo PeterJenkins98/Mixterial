@@ -21,20 +21,187 @@ import me.zhanghai.android.files.util.CloseableLiveData
 import me.zhanghai.android.files.util.Stateful
 import me.zhanghai.android.files.util.valueCompat
 import java.io.Closeable
+import java.util.UUID
 
-// TODO: Use SavedStateHandle to save state.
 class FileListViewModel : ViewModel() {
     private val trailLiveData = TrailLiveData()
     val hasTrail: Boolean
         get() = trailLiveData.value != null
+
+    private var tabRestoreState: Parcelable? = null
     val pendingState: Parcelable?
-        get() = trailLiveData.valueCompat.pendingState
+        get() = tabRestoreState?.also { tabRestoreState = null }
+            ?: trailLiveData.valueCompat.pendingState
 
-    fun navigateTo(lastState: Parcelable, path: Path) = trailLiveData.navigateTo(lastState, path)
+    private val _browserWorkspaceLiveData = MutableLiveData<BrowserWorkspace?>()
+    val browserWorkspaceLiveData: LiveData<BrowserWorkspace?> = _browserWorkspaceLiveData
+    val browserWorkspace: BrowserWorkspace?
+        get() = _browserWorkspaceLiveData.value
 
-    fun resetTo(path: Path) = trailLiveData.resetTo(path)
+    private var pendingSelectedPaths: List<Path>? = null
+    private var pendingLocationPreferences: BrowserLocation? = null
 
-    fun navigateUp(): Boolean = trailLiveData.navigateUp()
+    fun applyPendingLocationPreferences() {
+        val location = pendingLocationPreferences ?: return
+        if (_sortOptionsLiveData.value == null || _viewTypeLiveData.value == null) return
+        pendingLocationPreferences = null
+        location.sortOptions?.let { _sortOptionsLiveData.putValue(it) }
+        location.viewType?.let { _viewTypeLiveData.putValue(it) }
+    }
+
+    fun snapshotBrowserWorkspace(scrollState: Parcelable?): BrowserWorkspace? {
+        saveActiveTab(scrollState)
+        return browserWorkspace
+    }
+
+    fun restoreBrowserWorkspace(workspace: BrowserWorkspace) {
+        if (workspace.stateVersion != BrowserWorkspace.CURRENT_STATE_VERSION) {
+            return
+        }
+        _browserWorkspaceLiveData.value = workspace
+        val tab = workspace.primaryPane.activeTab
+        val location = tab.currentLocation
+        trailLiveData.resetTo(location.path)
+        restoreTabState(tab)
+    }
+
+    fun openNewTab(scrollState: Parcelable?): String {
+        saveActiveTab(scrollState)
+        val workspace = requireNotNull(browserWorkspace)
+        val pane = workspace.primaryPane
+        val tab = pane.activeTab.duplicate(newTabId())
+        _browserWorkspaceLiveData.value = workspace.copy(
+            primaryPane = pane.openTab(tab)
+        )
+        restoreActiveTab()
+        return tab.id
+    }
+
+    fun duplicateActiveTab(scrollState: Parcelable?): String = openNewTab(scrollState)
+
+    fun switchTab(id: String, scrollState: Parcelable?) {
+        val workspace = requireNotNull(browserWorkspace)
+        if (workspace.primaryPane.activeTabId == id) {
+            saveActiveTab(scrollState)
+            return
+        }
+        saveActiveTab(scrollState)
+        val updatedWorkspace = requireNotNull(browserWorkspace)
+        val updatedPane = updatedWorkspace.primaryPane.selectTab(id)
+        _browserWorkspaceLiveData.value = updatedWorkspace.copy(primaryPane = updatedPane)
+        restoreActiveTab()
+    }
+
+    fun closeActiveTab(scrollState: Parcelable?): Boolean {
+        val workspace = requireNotNull(browserWorkspace)
+        val pane = workspace.primaryPane
+        if (pane.tabs.size == 1) return false
+        saveActiveTab(scrollState)
+        val updatedWorkspace = requireNotNull(browserWorkspace)
+        val updatedPane = updatedWorkspace.primaryPane.closeTab(
+            updatedWorkspace.primaryPane.activeTabId
+        )
+        _browserWorkspaceLiveData.value = updatedWorkspace.copy(primaryPane = updatedPane)
+        restoreActiveTab()
+        return true
+    }
+
+    fun navigateTo(lastState: Parcelable, path: Path) {
+        ensureWorkspace(path)
+        saveActiveTab(lastState)
+        trailLiveData.navigateTo(lastState, path)
+        updateActiveTab { it.navigateTo(newLocation(path)) }
+    }
+
+    fun resetTo(path: Path) {
+        val hadWorkspace = browserWorkspace != null
+        ensureWorkspace(path)
+        trailLiveData.resetTo(path)
+        if (hadWorkspace) {
+            updateActiveTab { it.navigateTo(newLocation(path)) }
+        }
+    }
+
+    fun navigateUp(): Boolean {
+        ensureWorkspace(currentPath)
+        saveActiveTab(null)
+        if (!trailLiveData.navigateUp()) return false
+        val path = trailLiveData.valueCompat.currentPath
+        updateActiveTab { it.navigateTo(newLocation(path)) }
+        return true
+    }
+
+    fun restoreSelectedFiles(files: List<FileItem>) {
+        val paths = pendingSelectedPaths ?: return
+        pendingSelectedPaths = null
+        replaceSelectedFiles(fileItemSetOf().apply {
+            addAll(files.filter { it.path in paths })
+        })
+    }
+
+    private fun ensureWorkspace(path: Path) {
+        if (browserWorkspace != null) return
+        val tab = BrowserTab.create(newTabId(), newLocation(path))
+        _browserWorkspaceLiveData.value = BrowserWorkspace.single(tab)
+    }
+
+    private fun newLocation(path: Path, scrollState: Parcelable? = null) = BrowserLocation(
+        path = path,
+        scrollState = scrollState,
+        sortOptions = _sortOptionsLiveData.value,
+        viewType = _viewTypeLiveData.value
+    )
+
+    private fun saveActiveTab(scrollState: Parcelable?) {
+        val workspace = browserWorkspace ?: return
+        val tab = workspace.primaryPane.activeTab
+        val location = tab.currentLocation.copy(
+            path = currentPath,
+            scrollState = scrollState ?: tab.currentLocation.scrollState,
+            sortOptions = _sortOptionsLiveData.value ?: tab.currentLocation.sortOptions,
+            viewType = _viewTypeLiveData.value ?: tab.currentLocation.viewType
+        )
+        val searchState = searchStateLiveData.value
+        val updatedTab = tab.updateCurrentLocation { location }.copy(
+            search = BrowserSearchState(
+                isSearching = searchState?.isSearching == true,
+                query = searchViewQuery,
+                isViewExpanded = isSearchViewExpanded
+            ),
+            selectedPaths = selectedFiles.map { it.path }
+        )
+        _browserWorkspaceLiveData.value = workspace.copy(
+            primaryPane = workspace.primaryPane.updateTab(updatedTab)
+        )
+    }
+
+    private fun updateActiveTab(transform: (BrowserTab) -> BrowserTab) {
+        val workspace = browserWorkspace ?: return
+        val tab = transform(workspace.primaryPane.activeTab)
+        _browserWorkspaceLiveData.value = workspace.copy(
+            primaryPane = workspace.primaryPane.updateTab(tab)
+        )
+    }
+
+    private fun restoreActiveTab() {
+        val tab = requireNotNull(browserWorkspace).primaryPane.activeTab
+        val location = tab.currentLocation
+        trailLiveData.resetTo(location.path)
+        restoreTabState(tab)
+        applyPendingLocationPreferences()
+    }
+
+    private fun restoreTabState(tab: BrowserTab) {
+        tabRestoreState = tab.currentLocation.scrollState
+        pendingSelectedPaths = tab.selectedPaths
+        clearSelectedFiles()
+        _searchStateLiveData.value = SearchState(tab.search.isSearching, tab.search.query)
+        searchViewQuery = tab.search.query
+        isSearchViewExpanded = tab.search.isViewExpanded
+        pendingLocationPreferences = tab.currentLocation
+    }
+
+    private fun newTabId(): String = UUID.randomUUID().toString()
 
     val currentPathLiveData = trailLiveData.map { it.currentPath }
     val currentPath: Path

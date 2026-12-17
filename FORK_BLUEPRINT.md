@@ -1,6 +1,6 @@
 # Fork Blueprint: Material Files → navigation and media parity
 
-**Status:** Blueprint approved for implementation planning; no product feature code has been modified yet.  
+**Status:** The limited preview has shipped. The `BrowserWorkspace` state model and its tests exist, and the first user-facing tab manager is being integrated: switch, duplicate, open, close (retaining at least one tab), independent location/history/search/selection/scroll snapshots, and activity saved-state restoration. Full tabs parity, tab reordering/close-others, history controls, two-pane browsing, and media playback remain incomplete.
 **Working app name:** **Mixterial** (chosen); **application ID:** `io.github.peterjenkins98.mixterial` (confirmed by the user on 2026-12-16). The Gradle source namespace remains `me.zhanghai.android.files` for compatibility with inherited source packages.
 **Upstream base:** Material Files `master` at `93c333960aa897836ba3f215a19d0cb0de494db` (source version 1.7.5; full Git history fetched).  
 **Working branch:** `work/navigation-media-parity`  
