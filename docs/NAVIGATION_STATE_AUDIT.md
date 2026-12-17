@@ -9,7 +9,7 @@
 - Navigation snapshots are stored per tab; back/forward actions operate on the active tab, separately from breadcrumb **Go up**. Current location scroll, sort/view settings, search state/query, and selected paths are snapshotted and restored when switching tabs.
 - `FileListFragment` writes the `BrowserWorkspace` Parcelable into saved instance state and restores it after process recreation. Provider paths that have become invalid or lost permission still rely on the existing file-list error behavior; explicit stale-path recovery UI is not implemented.
 - Tabs are currently limited to the primary pane. Adaptive two-pane state exists only in the pure model; no two-pane UI or cross-pane transfers are connected.
-- CI for the initial user-facing tab manager passed on commit `71ae5de` (run IDs documented in the handoff). Basic Back/Forward controls are the following increment and must be verified by its CI before calling them verified.
+- CI for the initial user-facing tab manager passed on commit `71ae5de` (Android build and Android CI runs `49944698865` and `49944698963`). Basic per-tab Back/Forward controls are in commit `20ac513`; Android build `49945655492` and Android CI `49945655413` both passed. No emulator/instrumented interaction test has been run yet.
 
 ## Current ownership
 
