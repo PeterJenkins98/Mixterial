@@ -20,7 +20,7 @@ The current build initializes its SMB library during application startup; this m
 
 ## Third-party components
 
-Mixterial includes open-source Android and native components and displays selected notices under About > Licenses. The complete direct, transitive, and native license inventory for this limited preview is still being verified; do not treat the current notice list as a completed compliance audit. The debug build's automated checks found no Firebase or Google Play Services runtime dependency or manifest entry, but those checks do not cover every third-party component or runtime network behavior. This notice does not describe data handling by Android, device vendors, remote hosts, websites, or third-party apps.
+Mixterial 0.1.0 includes open-source Android and native components and displays selected notices under About > Licenses. The complete direct, transitive, and native license inventory for the stable release is still being verified; do not treat the current notice list as a completed compliance audit. The Android CI checks the debug runtime dependency graph and merged manifest for Firebase and Google Play Services entries, but those checks do not cover every third-party component or runtime network behavior. This notice does not describe data handling by Android, device vendors, remote hosts, websites, or third-party apps.
 
 ## Changes and contact
 

@@ -1,19 +1,21 @@
-# Material Files
+# Mixterial
 
-[![Android CI 状态](https://github.com/zhanghai/MaterialFiles/workflows/Android%20CI/badge.svg)](https://github.com/zhanghai/MaterialFiles/actions) [![GitHub 发行版](https://img.shields.io/github/v/release/zhanghai/MaterialFiles)](https://github.com/zhanghai/MaterialFiles/releases) [![许可证](https://img.shields.io/github/license/zhanghai/MaterialFiles?color=blue)](LICENSE)
+> 本文件以下特性说明和截图主要继承自 Material Files 上游项目，不代表 Mixterial 已实现全部功能。
 
-一个开源的 Material Design 文件管理器，适用于 Android 5.0+。
+## Mixterial 项目状态
 
-[<img alt="下载应用，请到 Google Play" src="https://play.google.com/intl/en_us/badges/static/images/badges/zh-cn_badge_web_generic.png" width="240">](https://play.google.com/store/apps/details?id=me.zhanghai.android.files) [<img alt="下载应用，请到 F-Droid" src="https://fdroid.gitlab.io/artwork/badge/get-it-on-zh-cn.png" width="240">](https://f-droid.org/packages/me.zhanghai.android.files) [<img alt="下载应用，请到 GitHub" src="https://raw.githubusercontent.com/Kunzisoft/Github-badge/main/get-it-on-github.png" width="240">](https://github.com/zhanghai/MaterialFiles/releases/latest/download/app-release-universal.apk)
+首个稳定版 [Mixterial 0.1.0](https://github.com/PeterJenkins98/Mixterial/releases/tag/v0.1.0) 已发布，可直接下载 APK。当前源代码分支为 [`work/navigation-media-parity`](https://github.com/PeterJenkins98/Mixterial/tree/work/navigation-media-parity)，已加入可恢复的固定标签页和自适应双窗格浏览及跨窗格复制/移动控件；这些较新的导航变更已通过 CI，但尚未在模拟器或实体设备上进行交互测试。通用应用内音视频播放器、增强书签/搜索及其他计划功能仍未完成。
 
-[在 Transifex 上帮助翻译](https://www.transifex.com/zhanghai/MaterialFiles/)（[搜索 Android 和 GNOME 的翻译](https://translations.zhanghai.me/)、[微软语言资源](https://learn.microsoft.com/en-us/globalization/reference/microsoft-language-resources)、[MIME 类型翻译](https://gitlab.freedesktop.org/xdg/shared-mime-info/-/tree/master/po)）
+应用 ID 为 `io.github.peterjenkins98.mixterial`，源代码包名仍为 `me.zhanghai.android.files`。Mixterial 是独立社区分支，与 Material Files 或 MiXplorer 开发者无隶属关系，并保留上游版权与许可证声明。
 
-## 预览
+CI 对调试版的 Firebase / Google Play Services 依赖和清单项进行静态检查，但这并不能证明运行时没有网络流量。应用继承了远程存储、局域网发现和文件服务器功能；运行时网络审计以及完整的直接/传递/native 许可证审查尚未完成。因此不要声称应用已完成全面审计或完全不依赖 Google 服务。
+
+## 上游截图预览
 
 <p><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="32%" /> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="32%" /> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="32%" />
 <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="32%" /> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.png" width="32%" /> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6.png" width="32%" /></p>
 
-## 特性
+## 上游项目特性概览（不代表 Mixterial 均已实现）
 
 - 开源：轻量、简洁并且安全。
 - Material Design：遵循 Material Design 规范，并且注重细节。

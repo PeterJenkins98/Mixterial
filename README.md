@@ -1,24 +1,20 @@
 # Mixterial
 
-**A Google-independent, GPL-licensed Android file manager in development.** Mixterial is a fork of [Material Files](https://github.com/zhanghai/MaterialFiles), intended to add stronger multi-location navigation and local audio/video playback while preserving its clean interface and Linux-aware file handling.
+**A GPL-licensed Android file manager in active development.** Mixterial is an independent fork of [Material Files](https://github.com/zhanghai/MaterialFiles), focused on local navigation and media workflows.
 
-## Google-free commitment
+## Release and project status
 
-Mixterial is intended to work without Google Play Services, Firebase, a Google account, Google APIs, proprietary Google analytics, or a Google-hosted runtime service. Google Play will not be required to install or use the app; F-Droid and direct source/release distribution are the intended open channels. This describes runtime/service independence, not the origin of every open-source library or Android build tool. The upstream baseline included optional Firebase/Google Services integration; this branch removes those build and source hooks. We will not claim a Google-free release until the resolved runtime dependencies, packaged manifest, and network behavior have been verified.
+The first stable Mixterial release, [0.1.0](https://github.com/PeterJenkins98/Mixterial/releases/tag/v0.1.0), is available as a direct APK. The current source branch is [`work/navigation-media-parity`](https://github.com/PeterJenkins98/Mixterial/tree/work/navigation-media-parity). It includes restorable pinned tabs and an adaptive two-pane browser with copy/move controls; these newer navigation changes are source/CI checked but have not yet had emulator or physical-device interaction testing. A general in-app audio/video player, richer bookmarks/search, and other planned parity work remain incomplete. The 0.1.0 release notes describe the older released feature set and its limitations.
 
-## Project status
+Mixterial uses application ID `io.github.peterjenkins98.mixterial`, so it can install alongside Material Files. The source namespace remains `me.zhanghai.android.files` for compatibility with inherited source packages. This independent community fork is not affiliated with the Material Files or MiXplorer developers; upstream copyright and license notices are retained.
 
-This is an early-stage fork. The repository currently contains the upstream Material Files source, project plans, and fork setup changes; Mixterial’s navigation and in-app media-player features are not implemented yet. **There is no Mixterial release APK available.** The public branch is [`work/navigation-media-parity`](https://github.com/PeterJenkins98/Mixterial/tree/work/navigation-media-parity).
+## Privacy and service status
 
-Planned focus: local file navigation with tabs and an adaptive two-pane layout; local audio/video playback with a queue and background controls; and later, selected archive/viewer/editor improvements. No new cloud-account or server features are planned. The app aims to remain GPL-3.0-or-later; third-party dependency and asset licenses still require review before release.
-
-Mixterial uses the distinct Android application ID `io.github.peterjenkins98.mixterial` so it can install alongside Material Files. The Gradle source namespace remains `me.zhanghai.android.files` to preserve the inherited code package structure.
-
-Mixterial is an independent community fork and is not affiliated with the Material Files or MiXplorer developers. Upstream copyright and license notices are retained.
+The debug build's CI checks for Firebase and Google Play Services runtime dependencies and manifest entries. Those static checks do not prove the absence of runtime network traffic. Mixterial inherits remote-storage, LAN-discovery, and file-server features; a packet-level runtime audit and the complete direct/transitive/native license audit are still incomplete. Do not describe the app as fully audited or make a Google-free claim until those checks are completed. Google Play is not required to install the direct APK.
 
 ## Upstream reference material
 
-The remaining screenshots and feature notes below were inherited from Material Files documentation. They describe the **upstream baseline**, not a claim that every feature is implemented, retained, or Google-free in Mixterial. Do not use the upstream download links for Mixterial.
+The screenshots and feature overview below were inherited from Material Files documentation. They describe the **upstream baseline**, not a claim that every feature is implemented or retained in Mixterial. Use only the Mixterial release link above for Mixterial downloads.
 
 ## Preview
 
