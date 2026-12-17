@@ -10,7 +10,7 @@ Mixterial does not operate a user-account service or a Mixterial-hosted backend.
 
 ## Files and settings
 
-File operations on local storage and locations you select are performed through Android's storage APIs and the app's file providers. The app stores operational preferences and browsing data (such as configured locations, bookmarks, and settings) on the device. Files are not sent to Mixterial maintainers. Use Android's storage permissions and document-picker grants carefully, and protect your device if it contains sensitive files.
+File operations on local storage and locations you select are performed through Android's storage APIs and the app's file providers. The app stores operational preferences and browsing data (such as configured locations, bookmarks, and settings) on the device. Saved remote-storage profiles can contain credentials. To prevent those values from being copied by Android app backup or device transfer, Mixterial disables app backup and excludes app data in both legacy and Android 12+ backup rules. Consequently, preferences and saved locations will not automatically migrate through Android backup when you change devices; configure them again on the new device. Files are not sent to Mixterial maintainers. Use Android's storage permissions and document-picker grants carefully, and protect your device if it contains sensitive files.
 
 ## Network connections
 

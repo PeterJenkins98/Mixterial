@@ -17,6 +17,8 @@ jobs:
       with:
         distribution: 'temurin'
         java-version: '21'
+    - name: Check backup policy
+      run: python3 .github/scripts/check_backup_policy.py
     - name: Build, test, and lint with Gradle
       run: ./gradlew --no-daemon --stacktrace assembleDebug testDebugUnitTest lintDebug
     - name: Upload artifact
