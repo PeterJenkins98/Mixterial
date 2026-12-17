@@ -2,7 +2,7 @@
 
 **Scope:** broad source/build audit of the Mixterial app, including adaptive navigation, cross-pane file jobs, inherited file/provider workflows, permissions, viewers, privacy and packaging. This document distinguishes checks actually run from behavior still needing real-device/provider testing. It is not a certification that every feature is correct.
 
-**Audited source:** branch `work/navigation-media-parity`, latest source commit `ce099595` (`security: exclude app secrets from backup`). Backup-policy CI checks and Android build/CI for this commit are queued; cross-pane source through `dd3812be` passed both workflows. Broad behavioral/device audit remains open.
+**Audited source:** branch `work/navigation-media-parity`, backup implementation `ce099595` plus packaged-policy CI check `4101e7bb`. The `ce099595` Android build passed (`50183640202`); Android CI `50183640289` remains in progress. Packaged-policy build/CI for `4101e7bb` are in progress (`50184234410`, `50184234239`). Cross-pane source through `dd3812be` passed both workflows. Broad behavioral/device audit remains open.
 
 ## Checks completed
 
