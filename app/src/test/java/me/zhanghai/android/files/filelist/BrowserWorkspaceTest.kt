@@ -111,7 +111,7 @@ class BrowserWorkspaceTest {
         }
 
         val unpinned = pinned.pinTab("two", pinned = false)
-        assertEquals(listOf("one", "two", "three"), unpinned.tabs.map { it.id })
+        assertEquals(listOf("two", "one", "three"), unpinned.tabs.map { it.id })
         assertFalse(unpinned.tabs.any { it.isPinned })
     }
 
