@@ -43,6 +43,9 @@ jobs:
       - name: Assemble debug APK
         run: ./gradlew --no-daemon --stacktrace assembleDebug
 
+      - name: Check packaged backup policy
+        run: python3 .github/scripts/check_backup_policy.py --apk app/build/outputs/apk/debug/app-debug.apk
+
       - name: Run unit tests
         run: ./gradlew --no-daemon --stacktrace testDebugUnitTest
 

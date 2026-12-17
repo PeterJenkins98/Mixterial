@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Fail CI if app backup rules would include potentially sensitive app data."""
+import argparse
 from pathlib import Path
+import re
+import subprocess
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -46,5 +49,25 @@ for name, section in sections.items():
     assert len(excludes) == len(section), f"{name} rules must contain only exclusions"
     assert excludes == {(domain, ".") for domain in modern_expected}, \
         f"{name} exclusions are incomplete: {excludes}"
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--apk", type=Path, help="also verify the packaged APK manifest")
+args = parser.parse_args()
+if args.apk:
+    import os
+
+    sdk = Path(os.environ["ANDROID_HOME"])
+    aapt = sdk / "build-tools/37.0.0/aapt"
+    manifest_dump = subprocess.check_output(
+        [str(aapt), "dump", "xmltree", str(args.apk), "AndroidManifest.xml"],
+        text=True,
+    )
+    assert re.search(
+        r"android:allowBackup\([^)]*\)=\(type 0x12\)0x0(?:\s|$)", manifest_dump
+    ), "Packaged APK does not have android:allowBackup=false"
+    assert "android:fullBackupContent" in manifest_dump, \
+        "Packaged APK is missing legacy backup rules reference"
+    assert "android:dataExtractionRules" in manifest_dump, \
+        "Packaged APK is missing Android 12+ extraction rules reference"
 
 print("Backup policy check passed: app data is excluded from legacy/cloud/device-transfer backup.")
