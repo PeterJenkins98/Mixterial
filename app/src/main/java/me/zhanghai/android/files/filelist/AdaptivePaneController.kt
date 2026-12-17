@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.filelist
 
 import android.content.Context
+import android.os.Bundle
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -44,7 +45,7 @@ internal class AdaptivePaneController(
     private val adapter = FileListAdapter(this).apply {
         isContextMenuEnabled = false
         viewType = FileViewType.LIST
-        sortOptions = FileSortOptions(By.NAME, Order.ASCENDING, directoriesFirst = true)
+        sortOptions = FileSortOptions(By.NAME, Order.ASCENDING, isDirectoriesFirst = true)
         nameEllipsize = TextUtils.TruncateAt.END
     }
     private val pathText = TextView(context).apply {
@@ -103,7 +104,7 @@ internal class AdaptivePaneController(
 
     init {
         backButton.setOnClickListener {
-            viewModel.navigateBackInTab(layoutManager.onSaveInstanceState())
+            viewModel.navigateBackInTab(layoutManager.onSaveInstanceState() ?: Bundle())
         }
         upButton.setOnClickListener { viewModel.navigateUp() }
         copyButton.setOnClickListener { onTransferRequested(false) }
@@ -170,7 +171,7 @@ internal class AdaptivePaneController(
 
     fun resetTo(path: Path) {
         if (viewModel.hasTrail) {
-            viewModel.navigateTo(layoutManager.onSaveInstanceState(), path)
+            viewModel.navigateTo(layoutManager.onSaveInstanceState() ?: Bundle(), path)
         } else {
             viewModel.resetTo(path)
         }
@@ -190,7 +191,7 @@ internal class AdaptivePaneController(
 
     override fun openFile(file: FileItem) {
         if (file.isListable) {
-            viewModel.navigateTo(layoutManager.onSaveInstanceState(), file.listablePath)
+            viewModel.navigateTo(layoutManager.onSaveInstanceState() ?: Bundle(), file.listablePath)
         } else {
             onOpenFile(file)
         }
