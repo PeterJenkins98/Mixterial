@@ -79,6 +79,21 @@ class BrowserWorkspaceTest {
     }
 
     @Test
+    fun closeOtherTabsKeepsRequestedTabAndActivatesIt() {
+        val first = BrowserTab.create("one", BrowserLocation(path("/one")))
+        val second = BrowserTab.create("two", BrowserLocation(path("/two")))
+        val third = BrowserTab.create("three", BrowserLocation(path("/three")))
+        val pane = BrowserPane.single(first)
+            .openTab(second)
+            .openTab(third)
+            .closeOtherTabs("one")
+
+        assertEquals(listOf("one"), pane.tabs.map { it.id })
+        assertEquals("one", pane.activeTabId)
+        assertEquals("/one", pane.activeTab.currentLocation.path.toString())
+    }
+
+    @Test
     fun paneEnforcesPracticalTabLimit() {
         var pane = BrowserPane.single(
             BrowserTab.create("tab-0", BrowserLocation(path("/folder-0")))

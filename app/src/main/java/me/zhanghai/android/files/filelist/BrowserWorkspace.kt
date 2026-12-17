@@ -121,6 +121,12 @@ data class BrowserPane(
         return copy(tabs = tabs.map { if (it.id == tab.id) tab else it })
     }
 
+    fun closeOtherTabs(keepId: String): BrowserPane {
+        val tab = tabs.firstOrNull { it.id == keepId }
+            ?: error("Cannot keep a tab outside this pane")
+        return copy(tabs = listOf(tab), activeTabId = keepId)
+    }
+
     /** The final tab is kept; callers can close the pane or navigate that tab elsewhere. */
     fun closeTab(id: String): BrowserPane {
         require(tabs.any { it.id == id }) { "Cannot close a tab outside this pane" }

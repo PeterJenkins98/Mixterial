@@ -562,6 +562,8 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             R.string.file_list_action_tab_move_right).isEnabled = index < pane.tabs.lastIndex
         popup.menu.add(Menu.NONE, TAB_ACTION_CLOSE, Menu.NONE,
             R.string.file_list_action_close_tab).isEnabled = pane.tabs.size > 1
+        popup.menu.add(Menu.NONE, TAB_ACTION_CLOSE_OTHERS, Menu.NONE,
+            R.string.file_list_action_tab_close_others).isEnabled = pane.tabs.size > 1
         popup.setOnMenuItemClickListener { item ->
             when (item.itemId) {
                 TAB_ACTION_MOVE_LEFT -> viewModel.moveTab(
@@ -571,6 +573,9 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                     tabId, index + 1, layoutManager.onSaveInstanceState()
                 )
                 TAB_ACTION_CLOSE -> viewModel.closeTab(
+                    tabId, layoutManager.onSaveInstanceState()
+                )
+                TAB_ACTION_CLOSE_OTHERS -> viewModel.closeOtherTabs(
                     tabId, layoutManager.onSaveInstanceState()
                 )
             }
@@ -1826,6 +1831,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         private const val TAB_ACTION_MOVE_LEFT = 1
         private const val TAB_ACTION_MOVE_RIGHT = 2
         private const val TAB_ACTION_CLOSE = 3
+        private const val TAB_ACTION_CLOSE_OTHERS = 4
 
         private const val ACTION_VIEW_DOWNLOADS =
             "me.zhanghai.android.files.intent.action.VIEW_DOWNLOADS"

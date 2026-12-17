@@ -118,6 +118,18 @@ class FileListViewModel : ViewModel() {
         )
     }
 
+    fun closeOtherTabs(keepId: String, scrollState: Parcelable?): Boolean {
+        val initialWorkspace = browserWorkspace ?: return false
+        if (initialWorkspace.primaryPane.tabs.size <= 1) return false
+        saveActiveTab(scrollState)
+        val workspace = requireNotNull(browserWorkspace)
+        val pane = workspace.primaryPane.closeOtherTabs(keepId)
+        val wasActive = workspace.primaryPane.activeTabId == keepId
+        _browserWorkspaceLiveData.value = workspace.copy(primaryPane = pane)
+        if (!wasActive) restoreActiveTab()
+        return true
+    }
+
     val canNavigateBack: Boolean
         get() = browserWorkspace?.primaryPane?.activeTab?.currentIndex?.let { it > 0 } == true
 
