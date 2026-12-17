@@ -378,6 +378,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         }
         viewModel.browserWorkspaceLiveData.observe(viewLifecycleOwner) {
             updateTabsMenuItem()
+            updateHistoryMenuItems()
         }
         viewModel.applyPendingLocationPreferences()
     }
@@ -412,6 +413,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         menuBinding.viewSortItem.subMenu!!.setGroupDividerEnabledCompat(true)
         setUpSearchView()
         updateTabsMenuItem()
+        updateHistoryMenuItems()
     }
 
     private fun setUpSearchView() {
@@ -467,6 +469,16 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         updateSelectAllMenuItem()
         updateShowHiddenFilesMenuItem()
         updateTabsMenuItem()
+        updateHistoryMenuItems()
+    }
+
+    private fun updateHistoryMenuItems() {
+        if (!this::menuBinding.isInitialized) return
+        val enabled = viewModel.pickOptions == null
+        menuBinding.browserBackItem.isVisible = enabled
+        menuBinding.browserForwardItem.isVisible = enabled
+        menuBinding.browserBackItem.isEnabled = viewModel.canNavigateBack
+        menuBinding.browserForwardItem.isEnabled = viewModel.canNavigateForward
     }
 
     private fun updateTabsMenuItem() {
@@ -576,6 +588,16 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             }
             R.id.action_view_sort_path_specific -> {
                 viewModel.isViewSortPathSpecific = !menuBinding.viewSortPathSpecificItem.isChecked
+                true
+            }
+            R.id.action_browser_back -> {
+                viewModel.navigateBackInTab(layoutManager.onSaveInstanceState())
+                syncSearchViewToActiveTab()
+                true
+            }
+            R.id.action_browser_forward -> {
+                viewModel.navigateForwardInTab(layoutManager.onSaveInstanceState())
+                syncSearchViewToActiveTab()
                 true
             }
             R.id.action_tabs -> {
@@ -1806,7 +1828,9 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         val viewSortPathSpecificItem: MenuItem,
         val selectAllItem: MenuItem,
         val showHiddenFilesItem: MenuItem,
-        val tabsItem: MenuItem
+        val tabsItem: MenuItem,
+        val browserBackItem: MenuItem,
+        val browserForwardItem: MenuItem
     ) {
         companion object {
             fun inflate(menu: Menu, inflater: MenuInflater): MenuBinding {
@@ -1823,7 +1847,9 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                     menu.findItem(R.id.action_view_sort_path_specific),
                     menu.findItem(R.id.action_select_all),
                     menu.findItem(R.id.action_show_hidden_files),
-                    menu.findItem(R.id.action_tabs)
+                    menu.findItem(R.id.action_tabs),
+                    menu.findItem(R.id.action_browser_back),
+                    menu.findItem(R.id.action_browser_forward)
                 )
             }
         }

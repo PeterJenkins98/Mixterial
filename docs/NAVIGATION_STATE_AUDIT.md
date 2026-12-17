@@ -1,6 +1,15 @@
 # Navigation state audit (pre-refactor)
 
-**Scope:** record the existing single-browser state boundary before introducing tabs or panes. No navigation behavior is changed by this audit. The file list remains single-context today; this is not a feature completion claim.
+**Scope:** record the original single-browser state boundary and track the first tab integration. The basic tab manager now switches, duplicates, opens and closes primary-pane tabs (retaining one tab), stores path history plus scroll/sort/view/search/selection snapshots, and saves the workspace in Fragment saved state. It is an incremental foundation, not full tab-strip/two-pane parity.
+
+## Current implementation status
+
+- `BrowserWorkspace` is now owned by `FileListViewModel`; new tabs are capped at 12 to bound saved-state growth.
+- The overflow **Tabs** dialog lists locations and supports switch/new/duplicate/close-current. The last tab cannot be closed. The UI is a manager dialog, not yet a persistent tab strip; tab reorder and close-others are not implemented.
+- Navigation snapshots are stored per tab; back/forward actions operate on the active tab, separately from breadcrumb **Go up**. Current location scroll, sort/view settings, search state/query, and selected paths are snapshotted and restored when switching tabs.
+- `FileListFragment` writes the `BrowserWorkspace` Parcelable into saved instance state and restores it after process recreation. Provider paths that have become invalid or lost permission still rely on the existing file-list error behavior; explicit stale-path recovery UI is not implemented.
+- Tabs are currently limited to the primary pane. Adaptive two-pane state exists only in the pure model; no two-pane UI or cross-pane transfers are connected.
+- CI for the initial user-facing tab manager passed on commit `71ae5de` (run IDs documented in the handoff). Basic Back/Forward controls are the following increment and must be verified by its CI before calling them verified.
 
 ## Current ownership
 

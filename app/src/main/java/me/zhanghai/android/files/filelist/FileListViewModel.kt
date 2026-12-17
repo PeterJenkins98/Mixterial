@@ -106,6 +106,33 @@ class FileListViewModel : ViewModel() {
         return true
     }
 
+    val canNavigateBack: Boolean
+        get() = browserWorkspace?.primaryPane?.activeTab?.currentIndex?.let { it > 0 } == true
+
+    val canNavigateForward: Boolean
+        get() = browserWorkspace?.primaryPane?.activeTab?.let {
+            it.currentIndex < it.history.lastIndex
+        } == true
+
+    fun navigateBackInTab(scrollState: Parcelable?): Boolean = navigateHistory(scrollState, back = true)
+
+    fun navigateForwardInTab(scrollState: Parcelable?): Boolean =
+        navigateHistory(scrollState, back = false)
+
+    private fun navigateHistory(scrollState: Parcelable?, back: Boolean): Boolean {
+        if (browserWorkspace == null) return false
+        saveActiveTab(scrollState)
+        val workspace = requireNotNull(browserWorkspace)
+        val tab = workspace.primaryPane.activeTab
+        val navigatedTab = (if (back) tab.navigateBack() else tab.navigateForward())
+            ?: return false
+        _browserWorkspaceLiveData.value = workspace.copy(
+            primaryPane = workspace.primaryPane.updateTab(navigatedTab)
+        )
+        restoreActiveTab()
+        return true
+    }
+
     fun navigateTo(lastState: Parcelable, path: Path) {
         ensureWorkspace(path)
         saveActiveTab(lastState)

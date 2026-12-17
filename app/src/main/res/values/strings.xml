@@ -297,6 +297,8 @@
     <string name="file_list_action_view_sort_path_specific">Only for this folder</string>
     <string name="file_list_action_new_task">New window</string>
     <string name="file_list_action_navigate_up">Go up</string>
+    <string name="file_list_action_browser_back">Back in this tab</string>
+    <string name="file_list_action_browser_forward">Forward in this tab</string>
     <string name="file_list_action_tabs">Tabs</string>
     <string name="file_list_action_tabs_count">Tabs (%1$d)</string>
     <string name="file_list_action_new_tab">New tab</string>
