@@ -1,0 +1,3 @@
+Mixterial 0.1.0 — First Public Release
+Multiple tabs with per-tab history, search, and view-state restoration; tab strip, reorder, close-other-tabs, and Back/Forward controls.
+Early 0.x release: adaptive two-pane browsing and general in-app audio/video playback are not included. See release notes for privacy and license-audit limitations.

@@ -1,20 +1,20 @@
-name: Mixterial Preview Release
+name: Mixterial Stable Release
 
 on:
   push:
     tags:
-      - 'v*-preview*'
+      - 'v0.1.0'
 
 permissions:
   contents: write
 
 concurrency:
-  group: mixterial-preview-release-${{ github.ref }}
+  group: mixterial-stable-release-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   publish:
-    name: Build, verify, and publish signed preview APK
+    name: Build, verify, and publish signed stable APK
     runs-on: ubuntu-latest
     steps:
       - name: Check out tagged source
@@ -30,24 +30,24 @@ jobs:
           KEY_PASSWORD: ${{ secrets.MIXTERIAL_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          if [ "$GITHUB_REF_NAME" != 'v0.1.0-preview.1' ]; then
-            echo "::error title=Unexpected preview tag::Expected v0.1.0-preview.1; got $GITHUB_REF_NAME"
+          if [ "$GITHUB_REF_NAME" != 'v0.1.0' ]; then
+            echo "::error title=Unexpected stable tag::Expected v0.1.0; got $GITHUB_REF_NAME"
             exit 1
           fi
           if [ -z "$KEYSTORE_BASE64" ]; then
-            echo '::error title=Missing release secret::Configure MIXTERIAL_KEYSTORE_BASE64 before pushing the preview tag'
+            echo '::error title=Missing release secret::Configure MIXTERIAL_KEYSTORE_BASE64 before pushing the stable tag'
             exit 1
           fi
           if [ -z "$STORE_PASSWORD" ]; then
-            echo '::error title=Missing release secret::Configure MIXTERIAL_STORE_PASSWORD before pushing the preview tag'
+            echo '::error title=Missing release secret::Configure MIXTERIAL_STORE_PASSWORD before pushing the stable tag'
             exit 1
           fi
           if [ -z "$KEY_ALIAS" ]; then
-            echo '::error title=Missing release secret::Configure MIXTERIAL_KEY_ALIAS before pushing the preview tag'
+            echo '::error title=Missing release secret::Configure MIXTERIAL_KEY_ALIAS before pushing the stable tag'
             exit 1
           fi
           if [ -z "$KEY_PASSWORD" ]; then
-            echo '::error title=Missing release secret::Configure MIXTERIAL_KEY_PASSWORD before pushing the preview tag'
+            echo '::error title=Missing release secret::Configure MIXTERIAL_KEY_PASSWORD before pushing the stable tag'
             exit 1
           fi
 
@@ -101,6 +101,7 @@ jobs:
           APKSIGNER="$ANDROID_HOME/build-tools/37.0.0/apksigner"
           "$AAPT" dump badging "$APK" > "$RUNNER_TEMP/apk-badging.txt"
           grep -Fq "package: name='io.github.peterjenkins98.mixterial'" "$RUNNER_TEMP/apk-badging.txt"
+          grep -Fq "versionCode='42' versionName='0.1.0'" "$RUNNER_TEMP/apk-badging.txt"
           grep -Fq 'Mixterial' "$RUNNER_TEMP/apk-badging.txt"
           signature_report=$("$APKSIGNER" verify --verbose --print-certs "$APK")
           printf '%s\n' "$signature_report"
@@ -112,14 +113,13 @@ jobs:
           fi
           sha256sum "$APK" | tee "$RUNNER_TEMP/release-apk.sha256"
 
-      - name: Publish GitHub pre-release
+      - name: Publish GitHub stable release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" \
             app/build/outputs/apk/release/app-release.apk \
             --repo "$GITHUB_REPOSITORY" \
-            --title 'Mixterial 0.1.0-preview.1 — Limited Preview' \
-            --notes-file docs/PREVIEW_RELEASE_NOTES.md \
-            --prerelease \
+            --title 'Mixterial 0.1.0 — First Public Release' \
+            --notes-file docs/RELEASE_NOTES_0.1.0.md \
             --verify-tag
