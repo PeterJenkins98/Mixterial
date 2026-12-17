@@ -313,6 +313,19 @@
     <string name="file_list_action_tab_move_left">Move tab left</string>
     <string name="file_list_action_tab_move_right">Move tab right</string>
     <string name="file_list_action_tab_close_others">Close other tabs</string>
+    <string name="file_list_action_open_second_pane">Open second pane</string>
+    <string name="file_list_action_close_second_pane">Close second pane</string>
+    <string name="file_list_action_switch_pane">Switch to other pane</string>
+    <string name="file_list_action_copy_between_panes">Copy selection</string>
+    <string name="file_list_action_move_between_panes">Move selection</string>
+    <string name="file_list_pane_error">%1$s\n%2$s</string>
+    <string name="file_list_transfer_primary_to_secondary_copy">Copy primary selection to second pane</string>
+    <string name="file_list_transfer_primary_to_secondary_move">Move primary selection to second pane</string>
+    <string name="file_list_transfer_secondary_to_primary_copy">Copy second-pane selection to primary</string>
+    <string name="file_list_transfer_secondary_to_primary_move">Move second-pane selection to primary</string>
+    <string name="file_list_transfer_select_files">Select files in either pane first</string>
+    <string name="file_list_transfer_invalid_target">Cannot transfer a folder into itself or one of its descendants</string>
+    <string name="file_list_transfer_started">Transfer started. Check the file-job notification for progress.</string>
     <string name="file_list_action_navigate_to">Go to</string>
     <string name="file_list_navigate_to_title" translatable="false">@string/file_list_action_navigate_to</string>
     <string name="file_list_action_show_hidden_files">Show hidden files</string>

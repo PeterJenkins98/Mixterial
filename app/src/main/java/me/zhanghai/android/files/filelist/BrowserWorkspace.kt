@@ -219,6 +219,16 @@ data class BrowserWorkspace(
     fun closeSecondaryPane(): BrowserWorkspace =
         copy(secondaryPane = null, activePane = BrowserPaneId.PRIMARY)
 
+    /** Promotes the secondary context to primary while retaining the old primary for later. */
+    fun swapPanes(): BrowserWorkspace {
+        val secondary = secondaryPane ?: return this
+        return copy(
+            primaryPane = secondary,
+            secondaryPane = primaryPane,
+            activePane = BrowserPaneId.PRIMARY
+        )
+    }
+
     fun updatePane(id: BrowserPaneId, transform: (BrowserPane) -> BrowserPane): BrowserWorkspace =
         when (id) {
             BrowserPaneId.PRIMARY -> copy(primaryPane = transform(primaryPane))

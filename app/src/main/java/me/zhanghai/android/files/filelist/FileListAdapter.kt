@@ -45,6 +45,12 @@ import java.util.Locale
 class FileListAdapter(
     private val listener: Listener
 ) : AnimatedListAdapter<FileItem, FileListAdapter.ViewHolder>(CALLBACK), PopupTextProvider {
+    var isContextMenuEnabled: Boolean = true
+        set(value) {
+            field = value
+            notifyItemRangeChanged(0, itemCount, PAYLOAD_STATE_CHANGED)
+        }
+
     private var isSearching = false
 
     private lateinit var _viewType: FileViewType
@@ -202,7 +208,8 @@ class FileListAdapter(
             }
             popupMenu = PopupMenu(menuButton.context, menuButton)
                 .apply { inflate(R.menu.file_item) }
-            menuButton.setOnClickListener { popupMenu.show() }
+            menuButton.isVisible = isContextMenuEnabled
+            menuButton.setOnClickListener { if (isContextMenuEnabled) popupMenu.show() }
         }
     }
 
@@ -215,7 +222,8 @@ class FileListAdapter(
         val isDirectory = file.attributes.isDirectory
         val isEnabled = isFileSelectable(file) || isDirectory
         holder.itemLayout.isEnabled = isEnabled
-        holder.menuButton.isEnabled = isEnabled
+        holder.menuButton.isEnabled = isEnabled && isContextMenuEnabled
+        holder.menuButton.isVisible = isContextMenuEnabled
         val menu = holder.popupMenu.menu
         val path = file.path
         val hasPickOptions = pickOptions != null

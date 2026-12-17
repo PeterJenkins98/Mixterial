@@ -26,7 +26,9 @@ import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
+import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
@@ -186,6 +188,10 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
     private lateinit var adapter: FileListAdapter
 
+    private var adaptiveSplitLayout: LinearLayout? = null
+    private var secondaryPaneHost: FrameLayout? = null
+    private var secondaryPaneController: AdaptivePaneController? = null
+
     private val debouncedSearchRunnable = DebouncedRunnable(Handler(Looper.getMainLooper()), 1000) {
         if (!isResumed || !viewModel.isSearchViewExpanded) {
             return@DebouncedRunnable
@@ -249,6 +255,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         binding.recyclerView.layoutManager = layoutManager
         adapter = FileListAdapter(this)
         binding.recyclerView.adapter = adapter
+        setupAdaptiveSplitLayout()
         val fastScroller = ThemedFastScroller.create(binding.recyclerView)
         binding.recyclerView.setOnApplyWindowInsetsListener(
             ScrollingViewOnApplyWindowInsetsListener(binding.recyclerView, fastScroller)
@@ -382,13 +389,16 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         }
         viewModel.browserWorkspaceLiveData.observe(viewLifecycleOwner) {
             updateTabsMenuItem()
+            updateTwoPaneMenuItem()
             updateHistoryMenuItems()
             updateTabStrip()
+            updateAdaptivePane(it)
         }
         viewModel.applyPendingLocationPreferences()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
+        secondaryPaneController?.snapshot()?.let(viewModel::updateSecondaryPane)
         val scrollState = if (this::layoutManager.isInitialized) {
             layoutManager.onSaveInstanceState()
         } else {
@@ -398,6 +408,13 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             outState.putParcelable(STATE_BROWSER_WORKSPACE, it)
         }
         super.onSaveInstanceState(outState)
+    }
+
+    override fun onDestroyView() {
+        secondaryPaneController = null
+        secondaryPaneHost = null
+        adaptiveSplitLayout = null
+        super.onDestroyView()
     }
 
     override fun onResume() {
@@ -418,6 +435,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         menuBinding.viewSortItem.subMenu!!.setGroupDividerEnabledCompat(true)
         setUpSearchView()
         updateTabsMenuItem()
+        updateTwoPaneMenuItem()
         updateHistoryMenuItems()
     }
 
@@ -474,6 +492,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         updateSelectAllMenuItem()
         updateShowHiddenFilesMenuItem()
         updateTabsMenuItem()
+        updateTwoPaneMenuItem()
         updateHistoryMenuItems()
     }
 
@@ -493,6 +512,158 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             R.string.file_list_action_tabs_count, workspace.primaryPane.tabs.size
         )
         menuBinding.tabsItem.isVisible = viewModel.pickOptions == null
+    }
+
+    private fun supportsAdaptiveTwoPane(): Boolean =
+        resources.configuration.smallestScreenWidthDp >= 600 ||
+            resources.configuration.screenWidthDp >= 600
+
+    private fun setupAdaptiveSplitLayout() {
+        if (!supportsAdaptiveTwoPane()) return
+        val parent = binding.swipeRefreshLayout.parent as? ViewGroup ?: return
+        val index = parent.indexOfChild(binding.swipeRefreshLayout)
+        parent.removeView(binding.swipeRefreshLayout)
+        val split = LinearLayout(requireContext()).apply {
+            orientation = LinearLayout.HORIZONTAL
+        }
+        parent.addView(split, index, FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
+        ))
+        split.addView(binding.swipeRefreshLayout, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
+        ))
+        val secondaryHost = FrameLayout(requireContext()).apply {
+            visibility = View.GONE
+        }
+        split.addView(secondaryHost, LinearLayout.LayoutParams(0,
+            ViewGroup.LayoutParams.MATCH_PARENT, 1f
+        ))
+        adaptiveSplitLayout = split
+        secondaryPaneHost = secondaryHost
+        binding.progress.bringToFront()
+        binding.errorText.bringToFront()
+        binding.emptyView.bringToFront()
+    }
+
+    private fun updateAdaptivePane(workspace: BrowserWorkspace?) {
+        val split = adaptiveSplitLayout ?: return
+        val secondaryHost = secondaryPaneHost ?: return
+        val pane = workspace?.secondaryPane
+        if (pane == null) {
+            secondaryPaneController = null
+            secondaryHost.removeAllViews()
+            secondaryHost.isVisible = false
+            (binding.swipeRefreshLayout.layoutParams as? LinearLayout.LayoutParams)?.let {
+                it.width = ViewGroup.LayoutParams.MATCH_PARENT
+                it.weight = 0f
+                binding.swipeRefreshLayout.layoutParams = it
+            }
+            split.requestLayout()
+            return
+        }
+        secondaryHost.isVisible = true
+        (binding.swipeRefreshLayout.layoutParams as? LinearLayout.LayoutParams)?.let {
+            it.width = 0
+            it.weight = 1f
+            binding.swipeRefreshLayout.layoutParams = it
+        }
+        if (secondaryPaneController == null) {
+            val controller = AdaptivePaneController(
+                requireContext(), this,
+                onPaneChanged = viewModel::updateSecondaryPane,
+                onOpenFile = ::openFile,
+                onTransferRequested = ::transferBetweenPanes
+            )
+            secondaryPaneController = controller
+            secondaryHost.addView(controller.root, FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
+            ))
+        }
+        secondaryPaneController?.restorePane(pane)
+        secondaryPaneController?.enablePaneSync()
+        split.requestLayout()
+    }
+
+    private fun toggleSecondaryPane() {
+        val workspace = viewModel.browserWorkspace ?: return
+        if (!supportsAdaptiveTwoPane()) {
+            viewModel.switchWorkspacePane(layoutManager.onSaveInstanceState())
+            return
+        }
+        if (workspace.secondaryPane == null) {
+            viewModel.openSecondaryPane(viewModel.currentPath)
+        } else {
+            secondaryPaneController?.snapshot()?.let(viewModel::updateSecondaryPane)
+            viewModel.closeSecondaryPane()
+        }
+    }
+
+    private fun transferBetweenPanes(move: Boolean) {
+        val secondaryController = secondaryPaneController ?: return
+        val primaryFiles = viewModel.selectedFiles.toList()
+        val secondaryFiles = secondaryController.selectedFiles.toList()
+        val options = mutableListOf<Pair<Pair<List<Path>, Path>, String>>()
+        if (primaryFiles.isNotEmpty()) {
+            options.add(
+                Pair(primaryFiles.map { it.path } to secondaryController.currentPath,
+                    getString(if (move) R.string.file_list_transfer_primary_to_secondary_move
+                        else R.string.file_list_transfer_primary_to_secondary_copy))
+            )
+        }
+        if (secondaryFiles.isNotEmpty()) {
+            options.add(
+                Pair(secondaryFiles.map { it.path } to viewModel.currentPath,
+                    getString(if (move) R.string.file_list_transfer_secondary_to_primary_move
+                        else R.string.file_list_transfer_secondary_to_primary_copy))
+            )
+        }
+        when (options.size) {
+            0 -> showToast(R.string.file_list_transfer_select_files)
+            1 -> performPaneTransfer(options.single().first, move)
+            else -> AlertDialog.Builder(requireContext())
+                .setTitle(if (move) R.string.file_list_action_move_between_panes
+                    else R.string.file_list_action_copy_between_panes)
+                .setItems(options.map { it.second }.toTypedArray()) { _, which ->
+                    performPaneTransfer(options[which].first, move)
+                }
+                .show()
+        }
+    }
+
+    private fun performPaneTransfer(transfer: Pair<List<Path>, Path>, move: Boolean) {
+        val (sources, target) = transfer
+        if (!CrossPaneTransferPolicy.isValidTarget(sources, target)) {
+            showToast(R.string.file_list_transfer_invalid_target)
+            return
+        }
+        val orderedSources = sources.sortedBy { it.toUri().toString() }
+        if (move) FileJobService.move(orderedSources, target, requireContext())
+        else FileJobService.copy(orderedSources, target, requireContext())
+        viewModel.clearSelectedFiles()
+        secondaryPaneController?.clearSelection()
+        viewModel.reload()
+        secondaryPaneController?.reload()
+        showToast(R.string.file_list_transfer_started)
+        Handler(Looper.getMainLooper()).postDelayed({
+            if (isAdded) {
+                viewModel.reload()
+                secondaryPaneController?.reload()
+            }
+        }, 1500)
+    }
+
+    private fun updateTwoPaneMenuItem() {
+        if (!this::menuBinding.isInitialized) return
+        val workspace = viewModel.browserWorkspace
+        val hasSecondPane = workspace?.secondaryPane != null
+        menuBinding.twoPaneItem.isVisible =
+            (supportsAdaptiveTwoPane() || hasSecondPane) && viewModel.pickOptions == null
+        val titleRes = when {
+            !supportsAdaptiveTwoPane() && hasSecondPane -> R.string.file_list_action_switch_pane
+            hasSecondPane -> R.string.file_list_action_close_second_pane
+            else -> R.string.file_list_action_open_second_pane
+        }
+        menuBinding.twoPaneItem.title = getString(titleRes)
     }
 
     private fun updateTabStrip() {
@@ -711,6 +882,10 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             }
             R.id.action_tabs -> {
                 showTabsDialog()
+                true
+            }
+            R.id.action_two_pane -> {
+                toggleSecondaryPane()
                 true
             }
             R.id.action_new_task -> {
@@ -1946,6 +2121,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         val selectAllItem: MenuItem,
         val showHiddenFilesItem: MenuItem,
         val tabsItem: MenuItem,
+        val twoPaneItem: MenuItem,
         val browserBackItem: MenuItem,
         val browserForwardItem: MenuItem
     ) {
@@ -1964,7 +2140,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                     menu.findItem(R.id.action_view_sort_path_specific),
                     menu.findItem(R.id.action_select_all),
                     menu.findItem(R.id.action_show_hidden_files),
-                    menu.findItem(R.id.action_tabs),
+                    menu.findItem(R.id.action_tabs), menu.findItem(R.id.action_two_pane),
                     menu.findItem(R.id.action_browser_back),
                     menu.findItem(R.id.action_browser_forward)
                 )

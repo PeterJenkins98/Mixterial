@@ -65,6 +65,37 @@ class FileListViewModel : ViewModel() {
         restoreTabState(tab)
     }
 
+    fun openSecondaryPane(path: Path) {
+        val workspace = browserWorkspace ?: run {
+            ensureWorkspace(currentPath)
+            requireNotNull(browserWorkspace)
+        }
+        if (workspace.secondaryPane != null) return
+        val tab = BrowserTab.create(newTabId(), newLocation(path))
+        _browserWorkspaceLiveData.value = workspace.openSecondaryPane(BrowserPane.single(tab))
+    }
+
+    fun updateSecondaryPane(pane: BrowserPane) {
+        val workspace = browserWorkspace ?: return
+        if (workspace.secondaryPane == pane) return
+        _browserWorkspaceLiveData.value = workspace.copy(secondaryPane = pane)
+    }
+
+    fun closeSecondaryPane() {
+        val workspace = browserWorkspace ?: return
+        if (workspace.secondaryPane == null) return
+        _browserWorkspaceLiveData.value = workspace.closeSecondaryPane()
+    }
+
+    fun switchWorkspacePane(scrollState: Parcelable?) {
+        val workspace = browserWorkspace ?: return
+        if (workspace.secondaryPane == null) return
+        saveActiveTab(scrollState)
+        val updatedWorkspace = requireNotNull(browserWorkspace)
+        _browserWorkspaceLiveData.value = updatedWorkspace.swapPanes()
+        restoreActiveTab()
+    }
+
     fun openNewTab(scrollState: Parcelable?): String {
         saveActiveTab(scrollState)
         val workspace = requireNotNull(browserWorkspace)

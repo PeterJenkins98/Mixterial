@@ -144,6 +144,19 @@ class BrowserWorkspaceTest {
     }
 
     @Test
+    fun paneTransferPolicyRejectsSelfAndDescendantDestinations() {
+        val source = path("/storage/photos")
+        assertFalse(CrossPaneTransferPolicy.isValidTarget(listOf(source), source))
+        assertFalse(CrossPaneTransferPolicy.isValidTarget(
+            listOf(source), path("/storage/photos/2026")
+        ))
+        assertTrue(CrossPaneTransferPolicy.isValidTarget(
+            listOf(source), path("/storage/archive")
+        ))
+        assertFalse(CrossPaneTransferPolicy.isValidTarget(emptyList(), path("/storage/archive")))
+    }
+
+    @Test
     fun workspaceTracksActivePaneAndFallsBackToPrimaryWhenSecondaryCloses() {
         val primaryTab = BrowserTab.create("primary-tab", BrowserLocation(path("/primary")))
         val secondaryTab = BrowserTab.create("secondary-tab", BrowserLocation(path("/secondary")))
@@ -153,6 +166,17 @@ class BrowserWorkspaceTest {
         assertEquals(BrowserPaneId.SECONDARY, split.activePane)
         assertEquals("/secondary", split.pane(split.activePane)!!.activeTab.currentLocation.path.toString())
         assertEquals(BrowserWorkspace.CURRENT_STATE_VERSION, split.stateVersion)
+
+        val independent = split.updatePane(BrowserPaneId.SECONDARY) { pane ->
+            pane.updateTab(pane.activeTab.navigateTo(BrowserLocation(path("/secondary/child"))))
+        }
+        assertEquals("/primary", independent.primaryPane.activeTab.currentLocation.path.toString())
+        assertEquals("/secondary/child", independent.secondaryPane!!.activeTab.currentLocation.path.toString())
+
+        val swapped = split.swapPanes()
+        assertEquals("/secondary", swapped.primaryPane.activeTab.currentLocation.path.toString())
+        assertEquals("/primary", swapped.secondaryPane!!.activeTab.currentLocation.path.toString())
+        assertEquals(BrowserPaneId.PRIMARY, swapped.activePane)
 
         val collapsed = split.closeSecondaryPane()
         assertEquals(BrowserPaneId.PRIMARY, collapsed.activePane)
@@ -189,6 +213,12 @@ class BrowserWorkspaceTest {
                 "toString" -> normalized
                 "hashCode" -> normalized.hashCode()
                 "equals" -> args?.firstOrNull()?.toString() == normalized
+                "startsWith" -> {
+                    val other = args?.firstOrNull()?.toString() ?: return@newProxyInstance false
+                    normalized == other || normalized.startsWith(
+                        if (other == "/") "/" else "$other/"
+                    )
+                }
                 "getParent" -> {
                     if (normalized == "/") {
                         null
