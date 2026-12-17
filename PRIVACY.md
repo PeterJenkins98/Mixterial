@@ -6,7 +6,7 @@ Mixterial is an open-source file manager based on Material Files. It can work wi
 
 ## Accounts, analytics, and diagnostics
 
-Mixterial does not operate a user-account service or a Mixterial-hosted backend. The default Mixterial build does not include Google Play Services, Firebase Analytics, Firebase Crashlytics, or an analytics/crash-reporting SDK. The app does not automatically send crash reports or usage analytics to the Mixterial maintainers.
+Mixterial does not operate a user-account service or a Mixterial-hosted backend. Source/build inspection found no Firebase or Google Play Services integration hooks, and Android CI checks the debug runtime dependency graph and merged manifest for those entries. Those checks do not cover every build variant or runtime behavior; a complete runtime-network audit is still pending. No Mixterial-hosted crash-reporting or analytics service is configured in the reviewed source.
 
 ## Files and settings
 
