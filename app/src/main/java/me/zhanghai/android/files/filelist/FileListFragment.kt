@@ -26,6 +26,7 @@ import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
+import android.widget.HorizontalScrollView
 import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
@@ -34,6 +35,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.PopupMenu
 import androidx.appcompat.widget.SearchView
 import androidx.appcompat.widget.Toolbar
 import androidx.core.content.pm.ShortcutInfoCompat
@@ -49,6 +51,8 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+import com.google.android.material.chip.Chip
+import com.google.android.material.chip.ChipGroup
 import com.leinardi.android.speeddial.SpeedDialView
 import java8.nio.file.Path
 import java8.nio.file.Paths
@@ -379,6 +383,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         viewModel.browserWorkspaceLiveData.observe(viewLifecycleOwner) {
             updateTabsMenuItem()
             updateHistoryMenuItems()
+            updateTabStrip()
         }
         viewModel.applyPendingLocationPreferences()
     }
@@ -488,6 +493,91 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             R.string.file_list_action_tabs_count, workspace.primaryPane.tabs.size
         )
         menuBinding.tabsItem.isVisible = viewModel.pickOptions == null
+    }
+
+    private fun updateTabStrip() {
+        if (!this::binding.isInitialized) return
+        val pane = viewModel.browserWorkspace?.primaryPane
+        val isVisible = pane != null && pane.tabs.size > 1 && viewModel.pickOptions == null
+        binding.tabStrip.isVisible = isVisible
+        binding.tabChipGroup.removeAllViews()
+        if (!isVisible || pane == null) return
+
+        binding.tabChipGroup.isSingleSelection = true
+        pane.tabs.forEachIndexed { index, tab ->
+            val path = tab.currentLocation.path
+            val label = path.fileName?.toString()?.takeIf { it.isNotEmpty() }
+                ?: path.toUserFriendlyString()
+            val chip = Chip(requireContext()).apply {
+                text = label
+                maxWidth = (220 * resources.displayMetrics.density).roundToInt()
+                isCheckable = true
+                isCloseIconVisible = pane.tabs.size > 1
+                setCloseIconResource(R.drawable.close_icon_control_normal_24dp)
+                closeIconContentDescription = getString(R.string.file_list_action_close_tab)
+                contentDescription = getString(
+                    if (tab.id == pane.activeTabId) R.string.file_list_tab_accessibility_active
+                    else R.string.file_list_tab_accessibility_inactive,
+                    path.toUserFriendlyString()
+                )
+                setOnClickListener {
+                    viewModel.switchTab(tab.id, layoutManager.onSaveInstanceState())
+                    syncSearchViewToActiveTab()
+                }
+                setOnCloseIconClickListener {
+                    viewModel.closeTab(tab.id, layoutManager.onSaveInstanceState())
+                    syncSearchViewToActiveTab()
+                }
+                setOnLongClickListener {
+                    showTabActions(this, tab.id, index)
+                    true
+                }
+            }
+            binding.tabChipGroup.addView(chip)
+            chip.isChecked = tab.id == pane.activeTabId
+            if (tab.id == pane.activeTabId) {
+                binding.tabStrip.post { binding.tabStrip.smoothScrollTo(chip.left, 0) }
+            }
+        }
+        if (pane.canOpenTab) {
+            val addChip = Chip(requireContext()).apply {
+                text = "+"
+                contentDescription = getString(R.string.file_list_action_new_tab)
+                isCheckable = false
+                setOnClickListener {
+                    viewModel.openNewTab(layoutManager.onSaveInstanceState())
+                    syncSearchViewToActiveTab()
+                }
+            }
+            binding.tabChipGroup.addView(addChip)
+        }
+    }
+
+    private fun showTabActions(anchor: View, tabId: String, index: Int) {
+        val pane = viewModel.browserWorkspace?.primaryPane ?: return
+        val popup = PopupMenu(requireContext(), anchor)
+        popup.menu.add(Menu.NONE, TAB_ACTION_MOVE_LEFT, Menu.NONE,
+            R.string.file_list_action_tab_move_left).isEnabled = index > 0
+        popup.menu.add(Menu.NONE, TAB_ACTION_MOVE_RIGHT, Menu.NONE,
+            R.string.file_list_action_tab_move_right).isEnabled = index < pane.tabs.lastIndex
+        popup.menu.add(Menu.NONE, TAB_ACTION_CLOSE, Menu.NONE,
+            R.string.file_list_action_close_tab).isEnabled = pane.tabs.size > 1
+        popup.setOnMenuItemClickListener { item ->
+            when (item.itemId) {
+                TAB_ACTION_MOVE_LEFT -> viewModel.moveTab(
+                    tabId, index - 1, layoutManager.onSaveInstanceState()
+                )
+                TAB_ACTION_MOVE_RIGHT -> viewModel.moveTab(
+                    tabId, index + 1, layoutManager.onSaveInstanceState()
+                )
+                TAB_ACTION_CLOSE -> viewModel.closeTab(
+                    tabId, layoutManager.onSaveInstanceState()
+                )
+            }
+            syncSearchViewToActiveTab()
+            true
+        }
+        popup.show()
     }
 
     private fun showTabsDialog() {
@@ -1733,6 +1823,9 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
     companion object {
         private const val STATE_BROWSER_WORKSPACE = "browserWorkspace"
+        private const val TAB_ACTION_MOVE_LEFT = 1
+        private const val TAB_ACTION_MOVE_RIGHT = 2
+        private const val TAB_ACTION_CLOSE = 3
 
         private const val ACTION_VIEW_DOWNLOADS =
             "me.zhanghai.android.files.intent.action.VIEW_DOWNLOADS"
@@ -1774,6 +1867,8 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         val appBarLayout: CoordinatorAppBarLayout,
         val toolbar: Toolbar,
         val overlayToolbar: Toolbar,
+        val tabStrip: HorizontalScrollView,
+        val tabChipGroup: ChipGroup,
         val breadcrumbLayout: BreadcrumbLayout,
         val contentLayout: ViewGroup,
         val progress: ProgressBar,
@@ -1803,6 +1898,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                     bindingRoot, includeBinding.drawerLayout, includeBinding.persistentDrawerLayout,
                     includeBinding.persistentBarLayout, appBarBinding.appBarLayout,
                     appBarBinding.toolbar, appBarBinding.overlayToolbar,
+                    appBarBinding.tabStrip, appBarBinding.tabChipGroup,
                     appBarBinding.breadcrumbLayout, contentBinding.contentLayout,
                     contentBinding.progress, contentBinding.errorText, contentBinding.emptyView,
                     contentBinding.swipeRefreshLayout, contentBinding.recyclerView,

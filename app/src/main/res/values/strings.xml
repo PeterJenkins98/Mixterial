@@ -305,6 +305,10 @@
     <string name="file_list_action_duplicate_tab">Duplicate current tab</string>
     <string name="file_list_action_close_tab">Close current tab</string>
     <string name="file_list_tabs_title">Browsing tabs</string>
+    <string name="file_list_tab_accessibility_active">Current tab: %1$s</string>
+    <string name="file_list_tab_accessibility_inactive">Tab: %1$s</string>
+    <string name="file_list_action_tab_move_left">Move tab left</string>
+    <string name="file_list_action_tab_move_right">Move tab right</string>
     <string name="file_list_action_navigate_to">Go to</string>
     <string name="file_list_navigate_to_title" translatable="false">@string/file_list_action_navigate_to</string>
     <string name="file_list_action_show_hidden_files">Show hidden files</string>
