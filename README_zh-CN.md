@@ -8,7 +8,7 @@
 
 应用 ID 为 `io.github.peterjenkins98.mixterial`，源代码包名仍为 `me.zhanghai.android.files`。Mixterial 是独立社区分支，与 Material Files 或 MiXplorer 开发者无隶属关系，并保留上游版权与许可证声明。
 
-CI 对调试版的 Firebase / Google Play Services 依赖和清单项进行静态检查，但这并不能证明运行时没有网络流量。应用继承了远程存储、局域网发现和文件服务器功能；运行时网络审计以及完整的直接/传递/native 许可证审查尚未完成。因此不要声称应用已完成全面审计或完全不依赖 Google 服务。
+CI 对调试版的 Firebase / Google Play Services 依赖和清单项进行静态检查，但这并不能证明运行时没有网络流量。应用继承了远程存储、局域网发现和文件服务器功能；运行时网络审计以及完整的直接/传递/native 许可证审查尚未完成。因此不要声称应用已完成全面审计或完全不依赖 Google 服务。当前尚未发布的源代码已关闭 Android 应用备份，以避免将远程存储凭据复制到备份/设备迁移；该更改尚未包含在已发布的 0.1.0 APK 中，并会使未来版本无法通过 Android 备份自动迁移设置。详情见 [PRIVACY.md](PRIVACY.md)。
 
 ## 上游截图预览
 

@@ -10,7 +10,7 @@ Mixterial uses application ID `io.github.peterjenkins98.mixterial`, so it can in
 
 ## Privacy and service status
 
-The debug build's CI checks for Firebase and Google Play Services runtime dependencies and manifest entries. Those static checks do not prove the absence of runtime network traffic. Mixterial inherits remote-storage, LAN-discovery, and file-server features; a packet-level runtime audit and the complete direct/transitive/native license audit are still incomplete. Do not describe the app as fully audited or make a Google-free claim until those checks are completed. Google Play is not required to install the direct APK.
+The debug build's CI checks for Firebase and Google Play Services runtime dependencies and manifest entries. Those static checks do not prove the absence of runtime network traffic. Mixterial inherits remote-storage, LAN-discovery, and file-server features; a packet-level runtime audit and the complete direct/transitive/native license audit are still incomplete. Do not describe the app as fully audited or make a Google-free claim until those checks are completed. The current unreleased source disables Android app backup to keep saved remote-storage credentials out of backup/transfer; this is not included in the published 0.1.0 APK and prevents settings migration in a future build. See [PRIVACY.md](PRIVACY.md) for details. Google Play is not required to install the direct APK.
 
 ## Upstream reference material
 
