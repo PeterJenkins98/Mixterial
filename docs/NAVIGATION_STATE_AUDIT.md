@@ -5,11 +5,11 @@
 ## Current implementation status
 
 - `BrowserWorkspace` is now owned by `FileListViewModel`; new tabs are capped at 12 to bound saved-state growth.
-- The overflow **Tabs** dialog lists locations and supports switch/new/duplicate/close-current. The horizontal tab strip appears when multiple tabs exist; it supports switch, close, and add. A tab's long-press menu exposes accessible Move left / Move right and Close actions. The last tab cannot be closed. Close-others and pinned tabs are not implemented.
+- The overflow **Tabs** dialog lists locations and supports switch/new/duplicate/close-current. The horizontal tab strip appears when multiple tabs exist; it supports switch, close, and add. A tab's long-press menu exposes Move left / Move right, Close, and Close other tabs. The last tab cannot be closed. Pinned tabs are not implemented.
 - Navigation snapshots are stored per tab; back/forward actions operate on the active tab, separately from breadcrumb **Go up**. Current location scroll, sort/view settings, search state/query, and selected paths are snapshotted and restored when switching tabs.
 - `FileListFragment` writes the `BrowserWorkspace` Parcelable into saved instance state and restores it after process recreation. Provider paths that have become invalid or lost permission still rely on the existing file-list error behavior; explicit stale-path recovery UI is not implemented.
 - Tabs are currently limited to the primary pane. Adaptive two-pane state exists only in the pure model; no two-pane UI or cross-pane transfers are connected.
-- CI for the initial user-facing tab manager passed on commit `71ae5de` (Android build and Android CI runs `49944698865` and `49944698963`). Per-tab Back/Forward controls are in `20ac513`; Android build `49945655492` and Android CI `49945655413` passed. Persistent tab strip/reordering is in `4918c9b`; Android build `49949102395` and Android CI `49949102432` passed. No emulator/instrumented interaction test has been run yet.
+- CI for the initial user-facing tab manager passed on commit `71ae5de` (Android build and Android CI runs `49944698865` and `49944698963`). Per-tab Back/Forward controls are in `20ac513`; Android build `49945655492` and Android CI `49945655413` passed. Persistent tab strip/reordering is in `4918c9b`; Android build `49949102395` and Android CI `49949102432` passed. Close-other-tabs action/model test is in `f1216f9`; Android build `49951242624` and Android CI `49951242953` both passed. No emulator/instrumented interaction test has been run yet.
 
 ## Current ownership
 
