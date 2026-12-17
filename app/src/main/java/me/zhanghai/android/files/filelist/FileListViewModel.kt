@@ -118,6 +118,15 @@ class FileListViewModel : ViewModel() {
         )
     }
 
+    fun setTabPinned(id: String, pinned: Boolean, scrollState: Parcelable?) {
+        if (browserWorkspace == null) return
+        saveActiveTab(scrollState)
+        val workspace = requireNotNull(browserWorkspace)
+        _browserWorkspaceLiveData.value = workspace.copy(
+            primaryPane = workspace.primaryPane.pinTab(id, pinned)
+        )
+    }
+
     fun closeOtherTabs(keepId: String, scrollState: Parcelable?): Boolean {
         val initialWorkspace = browserWorkspace ?: return false
         if (initialWorkspace.primaryPane.tabs.size <= 1) return false

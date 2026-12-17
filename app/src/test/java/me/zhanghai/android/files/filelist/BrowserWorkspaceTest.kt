@@ -94,6 +94,40 @@ class BrowserWorkspaceTest {
     }
 
     @Test
+    fun pinningKeepsPinnedTabsAtFrontAndPreventsCrossBoundaryReordering() {
+        val pane = BrowserPane.single(BrowserTab.create("one", BrowserLocation(path("/one"))))
+            .openTab(BrowserTab.create("two", BrowserLocation(path("/two"))))
+            .openTab(BrowserTab.create("three", BrowserLocation(path("/three"))))
+        val pinned = pane.pinTab("two")
+
+        assertEquals(listOf("two", "one", "three"), pinned.tabs.map { it.id })
+        assertTrue(pinned.tabs.first().isPinned)
+        assertFalse(pinned.canMoveTab("one", 0))
+        assertTrue(pinned.canMoveTab("one", 2))
+        try {
+            pinned.moveTab("one", 0)
+            throw AssertionError("Expected pinned boundary to be enforced")
+        } catch (_: IllegalArgumentException) {
+        }
+
+        val unpinned = pinned.pinTab("two", pinned = false)
+        assertEquals(listOf("one", "two", "three"), unpinned.tabs.map { it.id })
+        assertFalse(unpinned.tabs.any { it.isPinned })
+    }
+
+    @Test
+    fun closeOtherTabsRetainsPinnedTabsAndKeepsRequestedTabActive() {
+        val pane = BrowserPane.single(BrowserTab.create("pinned", BrowserLocation(path("/pinned"))))
+            .pinTab("pinned")
+            .openTab(BrowserTab.create("keep", BrowserLocation(path("/keep"))))
+            .openTab(BrowserTab.create("discard", BrowserLocation(path("/discard"))))
+
+        val result = pane.closeOtherTabs("keep")
+        assertEquals(listOf("pinned", "keep"), result.tabs.map { it.id })
+        assertEquals("keep", result.activeTabId)
+    }
+
+    @Test
     fun paneEnforcesPracticalTabLimit() {
         var pane = BrowserPane.single(
             BrowserTab.create("tab-0", BrowserLocation(path("/folder-0")))

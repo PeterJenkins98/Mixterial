@@ -122,9 +122,32 @@ data class BrowserPane(
     }
 
     fun closeOtherTabs(keepId: String): BrowserPane {
-        val tab = tabs.firstOrNull { it.id == keepId }
-            ?: error("Cannot keep a tab outside this pane")
-        return copy(tabs = listOf(tab), activeTabId = keepId)
+        require(tabs.any { it.id == keepId }) { "Cannot keep a tab outside this pane" }
+        // Pinned tabs behave like a compact workspace: close-others must not discard them.
+        val keptTabs = tabs.filter { it.id == keepId || it.isPinned }
+        return copy(tabs = keptTabs, activeTabId = keepId)
+    }
+
+    fun pinTab(id: String, pinned: Boolean = true): BrowserPane {
+        val tab = tabs.firstOrNull { it.id == id }
+            ?: error("Cannot pin a tab outside this pane")
+        if (tab.isPinned == pinned) return this
+        val updatedTab = tab.copy(isPinned = pinned)
+        val remainingTabs = tabs.filterNot { it.id == id }
+        val insertionIndex = if (pinned) {
+            remainingTabs.indexOfFirst { !it.isPinned }.takeIf { it >= 0 } ?: remainingTabs.size
+        } else {
+            remainingTabs.indexOfLast { it.isPinned } + 1
+        }
+        val newTabs = remainingTabs.toMutableList().apply { add(insertionIndex, updatedTab) }
+        return copy(tabs = newTabs)
+    }
+
+    fun canMoveTab(id: String, toIndex: Int): Boolean {
+        val index = tabs.indexOfFirst { it.id == id }
+        if (index < 0 || toIndex !in tabs.indices) return false
+        val tab = tabs[index]
+        return tabs[toIndex].isPinned == tab.isPinned || index == toIndex
     }
 
     /** The final tab is kept; callers can close the pane or navigate that tab elsewhere. */
@@ -144,6 +167,7 @@ data class BrowserPane(
     fun moveTab(id: String, toIndex: Int): BrowserPane {
         require(tabs.any { it.id == id }) { "Cannot move a tab outside this pane" }
         require(toIndex in tabs.indices) { "Destination tab index is out of bounds" }
+        require(canMoveTab(id, toIndex)) { "Pinned and unpinned tabs cannot cross their boundary" }
         val newTabs = tabs.toMutableList()
         val tab = newTabs.removeAt(newTabs.indexOfFirst { it.id == id })
         newTabs.add(toIndex, tab)

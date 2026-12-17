@@ -510,16 +510,23 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                 ?: path.toUserFriendlyString()
             val chip = Chip(requireContext()).apply {
                 text = label
+                isChipIconVisible = tab.isPinned
+                if (tab.isPinned) setChipIconResource(R.drawable.file_list_tab_pin)
                 maxWidth = (220 * resources.displayMetrics.density).roundToInt()
                 isCheckable = true
                 isCloseIconVisible = pane.tabs.size > 1
                 setCloseIconResource(R.drawable.close_icon_control_normal_24dp)
                 closeIconContentDescription = getString(R.string.file_list_action_close_tab)
-                contentDescription = getString(
+                val stateDescription = getString(
                     if (tab.id == pane.activeTabId) R.string.file_list_tab_accessibility_active
                     else R.string.file_list_tab_accessibility_inactive,
                     path.toUserFriendlyString()
                 )
+                contentDescription = if (tab.isPinned) {
+                    getString(R.string.file_list_tab_accessibility_pinned, stateDescription)
+                } else {
+                    stateDescription
+                }
                 setOnClickListener {
                     viewModel.switchTab(tab.id, layoutManager.onSaveInstanceState())
                     syncSearchViewToActiveTab()
@@ -556,16 +563,23 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     private fun showTabActions(anchor: View, tabId: String, index: Int) {
         val pane = viewModel.browserWorkspace?.primaryPane ?: return
         val popup = PopupMenu(requireContext(), anchor)
+        popup.menu.add(Menu.NONE, TAB_ACTION_PIN, Menu.NONE,
+            if (pane.tabs[index].isPinned) R.string.file_list_action_tab_unpin
+            else R.string.file_list_action_tab_pin)
         popup.menu.add(Menu.NONE, TAB_ACTION_MOVE_LEFT, Menu.NONE,
-            R.string.file_list_action_tab_move_left).isEnabled = index > 0
+            R.string.file_list_action_tab_move_left).isEnabled = pane.canMoveTab(tabId, index - 1)
         popup.menu.add(Menu.NONE, TAB_ACTION_MOVE_RIGHT, Menu.NONE,
-            R.string.file_list_action_tab_move_right).isEnabled = index < pane.tabs.lastIndex
+            R.string.file_list_action_tab_move_right).isEnabled = pane.canMoveTab(tabId, index + 1)
         popup.menu.add(Menu.NONE, TAB_ACTION_CLOSE, Menu.NONE,
             R.string.file_list_action_close_tab).isEnabled = pane.tabs.size > 1
         popup.menu.add(Menu.NONE, TAB_ACTION_CLOSE_OTHERS, Menu.NONE,
-            R.string.file_list_action_tab_close_others).isEnabled = pane.tabs.size > 1
+            R.string.file_list_action_tab_close_others).isEnabled =
+            pane.tabs.any { it.id != tabId && !it.isPinned }
         popup.setOnMenuItemClickListener { item ->
             when (item.itemId) {
+                TAB_ACTION_PIN -> viewModel.setTabPinned(
+                    tabId, !pane.tabs[index].isPinned, layoutManager.onSaveInstanceState()
+                )
                 TAB_ACTION_MOVE_LEFT -> viewModel.moveTab(
                     tabId, index - 1, layoutManager.onSaveInstanceState()
                 )
@@ -1828,10 +1842,11 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
     companion object {
         private const val STATE_BROWSER_WORKSPACE = "browserWorkspace"
-        private const val TAB_ACTION_MOVE_LEFT = 1
-        private const val TAB_ACTION_MOVE_RIGHT = 2
-        private const val TAB_ACTION_CLOSE = 3
-        private const val TAB_ACTION_CLOSE_OTHERS = 4
+        private const val TAB_ACTION_PIN = 1
+        private const val TAB_ACTION_MOVE_LEFT = 2
+        private const val TAB_ACTION_MOVE_RIGHT = 3
+        private const val TAB_ACTION_CLOSE = 4
+        private const val TAB_ACTION_CLOSE_OTHERS = 5
 
         private const val ACTION_VIEW_DOWNLOADS =
             "me.zhanghai.android.files.intent.action.VIEW_DOWNLOADS"

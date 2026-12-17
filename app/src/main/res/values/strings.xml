@@ -307,6 +307,9 @@
     <string name="file_list_tabs_title">Browsing tabs</string>
     <string name="file_list_tab_accessibility_active">Current tab: %1$s</string>
     <string name="file_list_tab_accessibility_inactive">Tab: %1$s</string>
+    <string name="file_list_tab_accessibility_pinned">Pinned, %1$s</string>
+    <string name="file_list_action_tab_pin">Pin tab</string>
+    <string name="file_list_action_tab_unpin">Unpin tab</string>
     <string name="file_list_action_tab_move_left">Move tab left</string>
     <string name="file_list_action_tab_move_right">Move tab right</string>
     <string name="file_list_action_tab_close_others">Close other tabs</string>
