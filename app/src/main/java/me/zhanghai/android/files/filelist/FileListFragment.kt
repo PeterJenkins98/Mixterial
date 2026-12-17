@@ -644,8 +644,15 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         viewModel.reload()
         secondaryPaneController?.reload()
         showToast(R.string.file_list_transfer_started)
-        Handler(Looper.getMainLooper()).postDelayed({
-            if (isAdded) {
+        refreshPanesAfterTransferWhenJobsFinish(Handler(Looper.getMainLooper()))
+    }
+
+    private fun refreshPanesAfterTransferWhenJobsFinish(handler: Handler) {
+        handler.postDelayed({
+            if (!isAdded) return@postDelayed
+            if (FileJobService.runningJobCount > 0) {
+                refreshPanesAfterTransferWhenJobsFinish(handler)
+            } else {
                 viewModel.reload()
                 secondaryPaneController?.reload()
             }
