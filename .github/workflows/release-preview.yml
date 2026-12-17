@@ -102,7 +102,14 @@ jobs:
           "$AAPT" dump badging "$APK" > "$RUNNER_TEMP/apk-badging.txt"
           grep -Fq "package: name='io.github.peterjenkins98.mixterial'" "$RUNNER_TEMP/apk-badging.txt"
           grep -Fq 'Mixterial' "$RUNNER_TEMP/apk-badging.txt"
-          "$APKSIGNER" verify --verbose --print-certs "$APK"
+          signature_report=$("$APKSIGNER" verify --verbose --print-certs "$APK")
+          printf '%s\n' "$signature_report"
+          actual_cert=$(printf '%s\n' "$signature_report" | sed -n 's/.*certificate SHA-256 digest: //p' | head -n 1 | tr -d '[:space:]:')
+          expected_cert='3714a884ff94b76a7c74651740ceb7da045d9737df3862d4669168a523735959'
+          if [ "${actual_cert,,}" != "$expected_cert" ]; then
+            echo '::error title=Unexpected signing certificate::APK certificate fingerprint does not match the delivered Mixterial preview key'
+            exit 1
+          fi
           sha256sum "$APK" | tee "$RUNNER_TEMP/release-apk.sha256"
 
       - name: Publish GitHub pre-release
