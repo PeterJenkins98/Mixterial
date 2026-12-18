@@ -1,9 +1,9 @@
 # Security Policy
 
-## Supported Versions
+## Supported versions
 
-Only the latest version of this app is currently being supported with security updates.
+Security fixes are provided for the latest published Mixterial release. Fixes present on a development branch are not included in an installed release until a new APK is published; check the release notes before assuming a fix has shipped.
 
-## Reporting a Vulnerability
+## Reporting a vulnerability
 
-Please email dreaming.in.code.zh@gmail.com to report a vulnerability.
+Please use GitHub's private vulnerability reporting option on the [Mixterial Security tab](https://github.com/PeterJenkins98/Mixterial/security) if it is available. If private reporting is unavailable, open a minimal issue asking maintainers for a private contact channel; do not include exploit details or proof-of-concept code in a public issue.
