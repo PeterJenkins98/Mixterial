@@ -1,0 +1,8 @@
+Mixterial 0.1.1 — Security and Navigation Update
+
+- Adaptive two-pane browsing, independent pane tabs, pinned tabs, and cross-pane copy/move.
+- Android backup disabled to keep app settings and remote-storage credentials out of backups/device transfer. Settings and saved locations must be configured again on a new device.
+- Exported file-open handler made app-internal.
+- Build, unit-test, lint, and packaged-manifest CI checks passed.
+
+Device/provider interaction testing, runtime network capture, and complete dependency/native-license review remain incomplete. See the full release notes and PRIVACY.md.

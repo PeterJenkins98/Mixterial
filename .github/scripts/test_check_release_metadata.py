@@ -10,11 +10,24 @@ from check_release_metadata import ROOT, validate_release  # noqa: E402
 
 
 class ReleaseMetadataTest(unittest.TestCase):
-    def test_current_release_tag_matches_gradle_and_notes(self):
-        version, code, notes = validate_release(ROOT, "v0.1.0")
-        self.assertEqual(version, "0.1.0")
-        self.assertEqual(code, 42)
-        self.assertEqual(notes.name, "RELEASE_NOTES_0.1.0.md")
+    def test_current_project_tag_matches_gradle_and_notes(self):
+        version, code, notes = validate_release(ROOT, "v0.1.1")
+        self.assertEqual(version, "0.1.1")
+        self.assertEqual(code, 43)
+        self.assertEqual(notes.name, "RELEASE_NOTES_0.1.1.md")
+
+    def test_published_v0_1_0_remains_a_valid_historical_baseline(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "app").mkdir()
+            (root / "docs").mkdir()
+            (root / "app/build.gradle").write_text(
+                "versionCode 42\n" "versionName '0.1.0'\n", encoding="utf-8"
+            )
+            (root / "docs/RELEASE_NOTES_0.1.0.md").write_text(
+                "# Mixterial 0.1.0 — First Public Release\n", encoding="utf-8"
+            )
+            self.assertEqual(validate_release(root, "v0.1.0")[1], 42)
 
     def test_mismatched_tag_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "does not match"):
