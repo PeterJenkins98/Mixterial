@@ -11,6 +11,7 @@
 - Pure model tests cover breadcrumb history, per-tab navigation/snapshots, open/switch/close/reorder/close-others, tab limits, pin/unpin ordering and movement boundaries, pane independence and swapping, and cross-pane self/descendant target protection.
 - `git diff --check` and XML parsing/reference checks were run for adaptive-pane and backup-rule changes. The backup-policy script passes locally against source manifest/rules and is configured in both CI workflows; the Android build workflow additionally verified `allowBackup=false` in the packaged debug APK. A negative test confirmed the checker rejects a prior backup-enabled APK. No emulator or physical-device test was performed.
 - Public privacy documentation was corrected to describe the published stable 0.1.0 release rather than referring to it as a preview.
+- Release preparation is tracked in `docs/RELEASE_READINESS.md`. The release workflow and metadata checks are being generalized for future version tags; no version bump, signed release APK, or release tag has been created.
 
 ## Feature-area review and remaining verification
 

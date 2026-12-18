@@ -15,10 +15,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
@@ -42,6 +42,11 @@ jobs:
 
       - name: Check manifest security boundaries
         run: python3 .github/scripts/check_manifest_security.py
+
+      - name: Verify release metadata wiring
+        run: |
+          python3 .github/scripts/test_check_release_metadata.py
+          python3 .github/scripts/check_release_metadata.py --project-version
 
       - name: Assemble debug APK
         run: ./gradlew --no-daemon --stacktrace assembleDebug
@@ -82,7 +87,7 @@ jobs:
 
       - name: Upload unit test reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: mixterial-unit-test-reports
           path: app/build/test-results/testDebugUnitTest/*.xml
@@ -145,7 +150,7 @@ jobs:
 
       - name: Upload debug APK
         if: success()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: mixterial-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
